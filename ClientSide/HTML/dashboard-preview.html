@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlpineAlert | Dashboard design preview</title>
+    <link rel="stylesheet" href="../CSS/variables.css">
+    <link rel="stylesheet" href="../CSS/global.css">
+    <link rel="stylesheet" href="../CSS/layout.css">
+    <link rel="stylesheet" href="../CSS/components.css">
+    <link rel="stylesheet" href="../CSS/responsive.css">
+    <script defer src="../JS/layout.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="design-preview.html"><img src="../Images/logo-light.svg" alt="AlpineAlert home preview"></a>
+            <p class="sidebar-label">Workspace</p>
+            <nav aria-label="Preview workspace">
+                <a href="#overview" aria-current="page">Overview</a>
+                <a href="#recommended">Recommended resorts</a>
+                <a href="#forecast">Snowfall forecast</a>
+                <a href="#alerts">Notifications</a>
+                <a href="design-preview.html">Home preview</a>
+            </nav>
+            <p class="sidebar-label">Design reference</p>
+            <p style="padding:0 12px;color:#B7D8E8;font-size:.8rem">Final module navigation will be connected by the team after UI planning.</p>
+        </aside>
+        <div class="app-main">
+            <header class="app-header">
+                <div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Dashboard</strong></div>
+                <div class="actions"><span class="text-muted">Preview account</span><span class="avatar" aria-hidden="true">S</span></div>
+            </header>
+            <main class="app-content stack" id="overview">
+                <div><p class="eyebrow text-muted">Your mountain workspace</p><h1>Welcome back, Skier!</h1><p class="text-muted">Let's find your next perfect ski day.</p><p class="preview-note">Illustrative data only — not live forecasts or safety guidance.</p></div>
+                <section class="grid-3" aria-label="Dashboard summary">
+                    <article class="card"><p class="stat-label">Favorite Resorts</p><p class="stat-value">4</p><p class="text-muted">Your saved destinations</p></article>
+                    <article class="card"><p class="stat-label">Upcoming Trips</p><p class="stat-value">2</p><p class="text-muted">Ready for adventure</p></article>
+                    <article class="card"><p class="stat-label">Active Alerts</p><p class="stat-value">3</p><p class="text-muted">Stay updated</p></article>
+                </section>
+                <section id="recommended">
+                    <div class="section-heading"><h2>Recommended resorts</h2><span class="text-muted">Sample match scores</span></div>
+                    <div class="grid-3">
+                        <article class="card resort-card"><img class="resort-image" src="../Images/backgrounds/alpine-mountains.svg" alt="Illustrative mountain landscape"><div class="resort-body"><div class="resort-title"><h3>Val Thorens</h3><span class="score">94%</span></div><p class="text-muted">France &middot; Alps</p><div class="metrics"><div><strong>−6°C</strong><span>Temperature</span></div><div><strong>24 cm</strong><span>Fresh snow</span></div></div></div></article>
+                        <article class="card resort-card"><img class="resort-image" src="../Images/backgrounds/alpine-mountains.svg" alt="Illustrative mountain landscape"><div class="resort-body"><div class="resort-title"><h3>Méribel</h3><span class="score">88%</span></div><p class="text-muted">France &middot; Alps</p><div class="metrics"><div><strong>−3°C</strong><span>Temperature</span></div><div><strong>18 cm</strong><span>Fresh snow</span></div></div></div></article>
+                        <article class="card resort-card"><img class="resort-image" src="../Images/backgrounds/alpine-mountains.svg" alt="Illustrative mountain landscape"><div class="resort-body"><div class="resort-title"><h3>Courchevel</h3><span class="score">82%</span></div><p class="text-muted">France &middot; Alps</p><div class="metrics"><div><strong>−4°C</strong><span>Temperature</span></div><div><strong>12 cm</strong><span>Fresh snow</span></div></div></div></article>
+                    </div>
+                </section>
+                <section class="grid-2">
+                    <article class="card" id="forecast">
+                        <h3>Snowfall forecast</h3>
+                        <svg viewBox="0 0 340 130" width="100%" role="img" aria-label="Illustrative snowfall trend over four days"><path d="M30 15V100H320M30 35H320M30 65H320" fill="none" stroke="#DEE8EE"/><path d="M30 85 125 42 220 68 320 26V100H30Z" fill="#B7D8E8" opacity=".55"/><path d="M30 85 125 42 220 68 320 26" fill="none" stroke="#087E8B" stroke-width="3"/><g fill="#64748B" font-size="10"><text x="30" y="118">Day 1</text><text x="115" y="118">Day 2</text><text x="210" y="118">Day 3</text><text x="290" y="118">Day 4</text></g></svg>
+                    </article>
+                    <article class="card" id="alerts"><h3>Latest alert</h3><div class="alert alert--warning"><strong>Weather warning</strong>Strong winds expected at Val Thorens. Example only.</div></article>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

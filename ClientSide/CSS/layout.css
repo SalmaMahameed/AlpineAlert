@@ -1,0 +1,29 @@
+.site-header, .app-header { background: var(--surface); border-bottom: 1px solid var(--border-color); }
+.site-header .container { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+.brand img { width: 170px; }
+.site-nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.site-nav a:not(.btn) { font-size: .9rem; font-weight: 500; color: var(--secondary); }
+.site-footer { border-top: 1px solid var(--border-color); padding: 28px 0; background: var(--surface); color: var(--text-secondary); font-size: .875rem; }
+.app-shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0,1fr); min-height: 100vh; }
+.sidebar { background: var(--secondary); color: #fff; padding: 24px 16px; }
+.sidebar .brand { margin-bottom: 28px; }
+.sidebar .brand img { width: 180px; }
+.sidebar-label { color: var(--accent); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; margin: 20px 12px 8px; }
+.sidebar nav { display: grid; gap: 5px; }
+.sidebar nav a { color: #E1EDF5; padding: 10px 12px; border-radius: var(--radius-sm); font-size: .875rem; }
+.sidebar nav a:hover, .sidebar nav a[aria-current="page"] { background: var(--primary); color: #fff; text-decoration: none; }
+.app-main { min-width: 0; }
+.app-header { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; gap: 16px; }
+.app-content { padding: 32px; max-width: 1440px; margin-inline: auto; }
+.section { padding: 48px 0; }
+.section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.stack { display: grid; gap: 24px; }
+.hero { color: white; padding: 84px 0; background: linear-gradient(90deg,rgba(16,40,62,.97),rgba(16,40,62,.63) 52%,rgba(16,40,62,.10)), url('../Images/backgrounds/alpine-mountains.svg') center / cover; }
+.hero h1 { font-size: clamp(2.5rem,5vw,4rem); max-width: 740px; }
+.hero p { max-width: 490px; color: #E1EDF5; }
+.hero .eyebrow, .hero-accent { color: var(--accent); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.menu-toggle { display: none; }

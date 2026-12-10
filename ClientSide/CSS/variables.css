@@ -1,0 +1,22 @@
+:root {
+    --primary: #087E8B;
+    --primary-dark: #05616B;
+    --secondary: #18364D;
+    --accent: #B7D8E8;
+    --background: #F3F7FA;
+    --surface: #FFFFFF;
+    --text-primary: #18364D;
+    --text-secondary: #64748B;
+    --success: #15803D;
+    --warning: #B45309;
+    --danger: #DC2626;
+    --font-heading: 'Poppins', sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --sidebar-width: 240px;
+    --header-height: 64px;
+    --border-color: #DEE8EE;
+    --card-shadow: 0 4px 16px rgba(24, 54, 77, 0.06);
+}

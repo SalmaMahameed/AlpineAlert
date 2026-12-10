@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlpineAlert | Home design preview</title>
+    <link rel="stylesheet" href="../CSS/variables.css">
+    <link rel="stylesheet" href="../CSS/global.css">
+    <link rel="stylesheet" href="../CSS/layout.css">
+    <link rel="stylesheet" href="../CSS/components.css">
+    <link rel="stylesheet" href="../CSS/responsive.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a class="brand" href="design-preview.html"><img src="../Images/logo.svg" alt="AlpineAlert"></a>
+            <nav class="site-nav" aria-label="Preview navigation">
+                <a href="#features">How it works</a>
+                <a href="#components">Design components</a>
+                <a class="btn" href="dashboard-preview.html">Dashboard preview</a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <section class="hero">
+            <div class="container">
+                <p class="eyebrow">Your mountain. Your moment.</p>
+                <h1>Chase the snow.<br><span class="hero-accent">Plan smarter.</span></h1>
+                <p>Discover ski resorts, find your perfect conditions and plan unforgettable adventures together.</p>
+                <div class="actions">
+                    <a class="btn" href="#features">Explore the concept &rarr;</a>
+                    <a class="btn btn--light-outline" href="dashboard-preview.html">View dashboard</a>
+                </div>
+            </div>
+        </section>
+        <section class="section container" id="features">
+            <p class="eyebrow text-muted">Explore. Plan. Experience.</p>
+            <h2>Your next adventure starts here</h2>
+            <div class="grid-3">
+                <article class="card"><h3>Explore Resorts</h3><p class="text-muted">Compare mountain conditions and discover your next destination.</p></article>
+                <article class="card"><h3>Smart Recommendations</h3><p class="text-muted">Find skiing windows that match your preferences.</p></article>
+                <article class="card"><h3>Plan Together</h3><p class="text-muted">Build a shared trip and adapt when conditions change.</p></article>
+            </div>
+        </section>
+        <section class="section container stack" id="components">
+            <h2>Shared design components</h2>
+            <p class="preview-note">Design reference only. Forms and sample values are not connected to AWS.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Buttons &amp; form fields</h3>
+                    <div class="actions"><button class="btn" type="button" disabled>Create Trip</button><button class="btn btn--outline" type="button" disabled>Compare</button><button class="btn btn--danger" type="button" disabled>Delete</button></div>
+                    <div class="field" style="margin-top:20px"><label for="resort">Resort name</label><input id="resort" placeholder="Search ski resorts..."></div>
+                    <div class="field"><label for="level">Skiing level</label><select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+                </div>
+                <div class="card stack">
+                    <h3>Alert states</h3>
+                    <div class="alert alert--success"><strong>Fresh snow</strong>24 cm of snow expected.</div>
+                    <div class="alert alert--warning"><strong>Weather warning</strong>Strong winds expected tomorrow.</div>
+                    <div class="alert alert--danger"><strong>Urgent weather alert</strong>Severe weather conditions detected.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer"><div class="container">AlpineAlert &middot; Shared UI design prototype</div></footer>
+</body>
+</html>
