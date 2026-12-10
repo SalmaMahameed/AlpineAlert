@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+# JS
+node_modules/
+# Local config / secrets
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+credentials
+secrets.json
+# AWS SAM
+.aws-sam/
+samconfig.local.toml
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Local artifacts
+*.zip
+*.7z
