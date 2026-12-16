@@ -1,0 +1,3 @@
+# Synthetic UCA sample data
+
+These JSON arrays match the documented DynamoDB attribute names and use document-style values (not DynamoDB AttributeValue wrappers). They contain fictional accounts, reserved example.invalid email addresses, illustrative reports and interaction records. No credentials, real personal information or real resort conditions are included. They are not live seed scripts or Cognito accounts; actual Cognito sub values must be supplied for an integration environment. Fixed timestamps may be expired when viewed later. The first report has one up vote and one pending flag; the second is removed. No image keys are supplied, so no nonexistent S3 objects are referenced.

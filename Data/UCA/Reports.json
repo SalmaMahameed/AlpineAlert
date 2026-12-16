@@ -1,0 +1,34 @@
+[
+  {
+    "report_id": "demo-report-01",
+    "author_id": "demo-user-01",
+    "author_name": "Demo Skier A",
+    "resort": "DEMO-RESORT-A",
+    "category": "snow",
+    "title": "Sample snow observation",
+    "description": "Synthetic example only; not actual resort conditions.",
+    "status": "published",
+    "created_at": 1797379200,
+    "updated_at": 1797379200,
+    "expires_at": 1797638400,
+    "up_votes": 1,
+    "down_votes": 0,
+    "flags": 1
+  },
+  {
+    "report_id": "demo-report-02",
+    "author_id": "demo-user-02",
+    "author_name": "Demo Skier B",
+    "resort": "DEMO-RESORT-B",
+    "category": "crowd",
+    "title": "Sample removed report",
+    "description": "Synthetic moderation example.",
+    "status": "removed",
+    "created_at": 1797379200,
+    "updated_at": 1797382800,
+    "expires_at": 1797638400,
+    "up_votes": 0,
+    "down_votes": 0,
+    "flags": 0
+  }
+]
