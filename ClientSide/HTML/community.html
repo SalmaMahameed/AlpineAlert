@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlpineAlert | Community</title>
+    <link rel="stylesheet" href="../CSS/variables.css">
+    <link rel="stylesheet" href="../CSS/global.css">
+    <link rel="stylesheet" href="../CSS/layout.css">
+    <link rel="stylesheet" href="../CSS/components.css">
+    <link rel="stylesheet" href="../CSS/responsive.css">
+    <link rel="stylesheet" href="../CSS/users-community-admin.css">
+    <script defer src="../JS/uca-config.js"></script>
+    <script defer src="../JS/uca-api.js"></script>
+    <script defer src="../JS/layout.js"></script>
+    <script defer src="../JS/uca-session.js"></script>
+    <script defer src="../JS/uca-community.js"></script>
+</head>
+<body data-protected="true">
+<div class="app-shell">
+<aside class="sidebar" id="app-sidebar"><a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a><p class="sidebar-label">Community</p><nav aria-label="Workspace"><a href="community.html" aria-current="page">Community</a><a href="create-report.html">Create Report</a><a href="home.html">Home</a></nav><div id="admin-nav" hidden><p class="sidebar-label">Administration</p><nav aria-label="Administration"><a href="admin-dashboard.html">Admin Dashboard</a><a href="manage-reports.html">Manage Reports</a><a href="manage-users.html">Manage Users</a></nav></div></aside>
+<div class="app-main"><header class="app-header"><div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Community</strong></div><div class="actions"><span id="account-name" class="text-muted"></span><button id="logout" type="button" class="btn btn--outline">Sign out</button></div></header>
+<main class="app-content stack" data-admin="false"><div><p class="eyebrow text-muted">AlpineAlert</p><h1>Community</h1><p class="text-muted">Real experiences from fellow skiers. Community reports are not official safety advice.</p></div><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><div id="protected-content" hidden class="stack"><div class="card"><div class="actions"><a class="btn" href="create-report.html">+ Create Report</a><button id="refresh" class="btn btn--outline" type="button">Refresh</button></div><div class="field uca-filter"><label for="resort-filter">Filter by resort</label><input id="resort-filter" placeholder="Enter a resort name or ID"></div></div><div id="reports" class="stack" aria-live="polite"></div></div><p id="auth-loading" class="text-muted">Checking your account…</p></main></div></div>
+</body>
+</html>

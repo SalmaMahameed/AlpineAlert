@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlpineAlert | Login</title>
+    <link rel="stylesheet" href="../CSS/variables.css">
+    <link rel="stylesheet" href="../CSS/global.css">
+    <link rel="stylesheet" href="../CSS/layout.css">
+    <link rel="stylesheet" href="../CSS/components.css">
+    <link rel="stylesheet" href="../CSS/responsive.css">
+    <link rel="stylesheet" href="../CSS/users-community-admin.css">
+    <script defer src="../JS/uca-config.js"></script>
+    <script defer src="../JS/uca-api.js"></script>
+    <script defer src="../JS/uca-auth.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="container"><a class="brand" href="home.html"><img src="../Images/logo.svg" alt="AlpineAlert"></a><nav class="site-nav" aria-label="Main navigation"><a href="home.html">Home</a><a href="login.html">Login</a><a href="register.html" class="btn">Sign Up</a></nav></div></header>
+<main class="container section uca-auth"><section class="card uca-auth-card"><p class="eyebrow text-muted">Your mountain workspace</p><h1>Login</h1><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><p class="text-muted">Welcome back. Sign in to your AlpineAlert account.</p>
+<form id="login-form">
+<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+<button class="btn" type="submit">Sign In</button>
+</form>
+<p class="uca-links"><a href="register.html">Create an account / verify email</a> <button type="button" class="uca-link" id="show-reset">Forgot password?</button></p>
+<section id="reset-section" hidden><h2>Reset password</h2>
+<form id="request-reset"><div class="field"><label for="reset-email">Email</label><input id="reset-email" name="reset-email" type="email" required autocomplete="email"></div> <button class="btn" type="submit">Send reset code</button></form>
+<form id="confirm-reset" hidden><div class="field"><label for="reset-code">Email verification code</label><input id="reset-code" name="reset-code" type="text" required autocomplete="one-time-code"></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new-password" type="password" required minlength="8" autocomplete="new-password"></div><button class="btn" type="submit">Reset Password</button></form>
+</section></section></main>
+<footer class="site-footer"><div class="container">&copy; 2026 AlpineAlert</div></footer>
+</body>
+</html>
