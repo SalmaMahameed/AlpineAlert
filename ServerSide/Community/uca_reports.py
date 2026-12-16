@@ -16,7 +16,7 @@ REPORT_LIFETIME = 72 * 60 * 60
 
 def upload_request(actor, body):
     mime = body.get("content_type")
-    if mime not in IMAGE_TYPES:
+    if not isinstance(mime, str) or mime not in IMAGE_TYPES:
         raise ApiError(400, "Use JPEG, PNG or WebP.")
     key = f'reports/{actor["user_id"]}/{uuid4().hex}{IMAGE_TYPES[mime]}'
     post = s3.generate_presigned_post(

@@ -7,11 +7,12 @@ from decimal import Decimal
 import boto3
 from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
+from botocore.config import Config
 
 dynamodb = boto3.resource("dynamodb")
 db_client = boto3.client("dynamodb")
 cognito = boto3.client("cognito-idp")
-s3 = boto3.client("s3")
+s3 = boto3.client("s3", config=Config(signature_version="s3v4"))
 users = dynamodb.Table(os.environ["UCA_USERS_TABLE"])
 reports = dynamodb.Table(os.environ["UCA_REPORTS_TABLE"])
 interactions = dynamodb.Table(os.environ["UCA_INTERACTIONS_TABLE"])
@@ -113,6 +114,14 @@ def actor_from(event):
 def require_admin(actor):
     if actor["role"] != "admin":
         raise ApiError(403, "Administrator access is required.")
+    # Check current group membership too, so a previously issued token does
+    # not retain administrator rights after the account leaves the group.
+    paginator = cognito.get_paginator("list_users_in_group")
+    for page in paginator.paginate(UserPoolId=pool_id, GroupName="admins"):
+        for account in page.get("Users", []):
+            if any(a["Name"] == "sub" and a["Value"] == actor["user_id"] for a in account.get("Attributes", [])):
+                return
+    raise ApiError(403, "Administrator access is required.")
 
 
 def typed(mapping):
