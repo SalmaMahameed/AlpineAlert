@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: AlpineAlert Users Community Admin module - independent development stack
+Description: AlpineAlert shared integration baseline - UCA and resort catalog implemented; other modules pending
 Parameters:
   AllowedOrigins:
     Type: CommaDelimitedList
@@ -52,9 +52,22 @@ Resources:
       AttributeDefinitions:
         - AttributeName: user_id
           AttributeType: S
+        - AttributeName: present_resort_id
+          AttributeType: S
+        - AttributeName: present_until
+          AttributeType: N
       KeySchema:
         - AttributeName: user_id
           KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: ByPresence
+          KeySchema:
+            - AttributeName: present_resort_id
+              KeyType: HASH
+            - AttributeName: present_until
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
       SSESpecification:
         SSEEnabled: true
   ReportsTable:
@@ -64,9 +77,22 @@ Resources:
       AttributeDefinitions:
         - AttributeName: report_id
           AttributeType: S
+        - AttributeName: resort_id
+          AttributeType: S
+        - AttributeName: created_at
+          AttributeType: N
       KeySchema:
         - AttributeName: report_id
           KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: ByResort
+          KeySchema:
+            - AttributeName: resort_id
+              KeyType: HASH
+            - AttributeName: created_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
       SSESpecification:
         SSEEnabled: true
   InteractionsTable:
@@ -83,6 +109,198 @@ Resources:
           KeyType: HASH
         - AttributeName: actor_key
           KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+  ResortsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: resort_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: resort_id
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+  ForecastsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: resort_id
+          AttributeType: S
+        - AttributeName: slot_utc
+          AttributeType: N
+      KeySchema:
+        - AttributeName: resort_id
+          KeyType: HASH
+        - AttributeName: slot_utc
+          KeyType: RANGE
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      SSESpecification:
+        SSEEnabled: true
+  TripsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+  TripMembersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+        - AttributeName: user_id
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ByUser
+          KeySchema:
+            - AttributeName: user_id
+              KeyType: HASH
+            - AttributeName: trip_id
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+  TripDaysTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+        - AttributeName: day_date
+          AttributeType: S
+        - AttributeName: resort_id
+          AttributeType: S
+        - AttributeName: day_trip_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+        - AttributeName: day_date
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ByResortDay
+          KeySchema:
+            - AttributeName: resort_id
+              KeyType: HASH
+            - AttributeName: day_trip_key
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+  ProposalsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+        - AttributeName: proposal_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+        - AttributeName: proposal_id
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+  VotesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: proposal_id
+          AttributeType: S
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: proposal_id
+          KeyType: HASH
+        - AttributeName: user_id
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+  AlertSettingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+  AlertTargetsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: resort_id
+          AttributeType: S
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: resort_id
+          KeyType: HASH
+        - AttributeName: user_id
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ByTargetUser
+          KeySchema:
+            - AttributeName: user_id
+              KeyType: HASH
+            - AttributeName: resort_id
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+  NotificationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: notification_id
+          AttributeType: S
+        - AttributeName: created_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+        - AttributeName: notification_id
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ByCreated
+          KeySchema:
+            - AttributeName: user_id
+              KeyType: HASH
+            - AttributeName: created_key
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
       SSESpecification:
         SSEEnabled: true
   PhotosBucket:
@@ -138,6 +356,7 @@ Resources:
         Variables:
           UCA_USERS_TABLE: !Ref UsersTable
           UCA_REPORTS_TABLE: !Ref ReportsTable
+          ALPINE_RESORTS_TABLE: !Ref ResortsTable
           UCA_INTERACTIONS_TABLE: !Ref InteractionsTable
           UCA_PHOTOS_BUCKET: !Ref PhotosBucket
           UCA_POOL_ID: !Ref UserPool
@@ -151,6 +370,12 @@ Resources:
                 - !GetAtt ReportsTable.Arn
                 - !GetAtt InteractionsTable.Arn
             - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Scan]
+              Resource: !GetAtt ResortsTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:Query]
+              Resource: !Sub '${ReportsTable.Arn}/index/ByResort' 
+            - Effect: Allow
               Action: [s3:GetObject, s3:PutObject]
               Resource: !Sub '${PhotosBucket.Arn}/reports/*'
             - Effect: Allow
@@ -162,6 +387,18 @@ Resources:
           Properties:
             ApiId: !Ref UcaApi
             Path: '/users/me'
+            Method: GET
+        ListResorts:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UcaApi
+            Path: '/resorts'
+            Method: GET
+        GetResort:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UcaApi
+            Path: '/resorts/{resort_id}'
             Method: GET
         ListReports:
           Type: HttpApi
@@ -252,3 +489,32 @@ Outputs:
     Value: !Sub 'https://${UcaApi}.execute-api.${AWS::Region}.amazonaws.com'
   ReportPhotosBucket:
     Value: !Ref PhotosBucket
+
+  UsersTableName:
+    Value: !Ref UsersTable
+  ReportsTableName:
+    Value: !Ref ReportsTable
+  InteractionsTableName:
+    Value: !Ref InteractionsTable
+  ResortsTableName:
+    Value: !Ref ResortsTable
+  ForecastsTableName:
+    Value: !Ref ForecastsTable
+  TripsTableName:
+    Value: !Ref TripsTable
+  TripMembersTableName:
+    Value: !Ref TripMembersTable
+  TripDaysTableName:
+    Value: !Ref TripDaysTable
+  ProposalsTableName:
+    Value: !Ref ProposalsTable
+  VotesTableName:
+    Value: !Ref VotesTable
+  AlertSettingsTableName:
+    Value: !Ref AlertSettingsTable
+  AlertTargetsTableName:
+    Value: !Ref AlertTargetsTable
+  NotificationsTableName:
+    Value: !Ref NotificationsTable
+  ForecastsStreamArn:
+    Value: !GetAtt ForecastsTable.StreamArn

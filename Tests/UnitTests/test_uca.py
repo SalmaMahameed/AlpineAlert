@@ -14,6 +14,8 @@ os.environ["AWS_EC2_METADATA_DISABLED"] = "true"
 for key in ("USERS_TABLE", "REPORTS_TABLE", "INTERACTIONS_TABLE", "PHOTOS_BUCKET", "POOL_ID", "CLIENT_ID"):
     os.environ["UCA_" + key] = "test-" + key.lower()
 
+os.environ["ALPINE_RESORTS_TABLE"] = "test-resorts"
+
 from Common import uca_core as core
 from Community import uca_reports as reports
 from Users import uca_users as users

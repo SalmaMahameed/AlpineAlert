@@ -1,6 +1,6 @@
 # AlpineAlert — Functional specification: Users, Community & Admin
 
-Owner: Salma Mahameed. Module-local IDs UC-01–UC-25; merge into team-wide numbering only after agreement. The remaining two module owners are not verified; no allocation of their individual features is asserted.
+Owner: Salma Mahameed. Team IDs F-1.1–F-1.25 (previously UC-01–UC-25). See the shared feature registry for all modules.
 
 ## Roles
 
@@ -10,35 +10,35 @@ Visitor: public home, registration, email verification, login and password recov
 
 | ID | Screen | Actor | Function | Owner |
 |---|---|---|---|---|
-| UC-01 | Home | Visitor | View Home | Salma Mahameed |
-| UC-02 | Register | Visitor | Register | Salma Mahameed |
-| UC-03 | Register | Visitor | Verify email | Salma Mahameed |
-| UC-04 | Login | User/Admin | Sign in | Salma Mahameed |
-| UC-05 | Login | Visitor/User | Reset password | Salma Mahameed |
-| UC-06 | Authenticated pages | User/Admin | Sign out | Salma Mahameed |
-| UC-07 | Login / protected pages | User/Admin | Check role | Salma Mahameed |
-| UC-08 | Community | User | View reports | Salma Mahameed |
-| UC-09 | Community | User | Filter reports | Salma Mahameed |
-| UC-10 | Create Report | User | Create report | Salma Mahameed |
-| UC-11 | Create Report | User | Upload photo | Salma Mahameed |
-| UC-12 | Community | User | Vote on report | Salma Mahameed |
-| UC-13 | Community | User | View community agreement | Salma Mahameed |
-| UC-14 | Community | User | Flag report | Salma Mahameed |
-| UC-15 | Community / Create Report | Author | Edit report | Salma Mahameed |
-| UC-16 | Community | Author | Delete report | Salma Mahameed |
-| UC-17 | Community / Manage Reports | System | Expire reports | Salma Mahameed |
-| UC-18 | Admin Dashboard | Admin | View statistics | Salma Mahameed |
-| UC-19 | Manage Users | Admin | View users | Salma Mahameed |
-| UC-20 | Manage Users | Admin | Search users | Salma Mahameed |
-| UC-21 | Manage Users | Admin | Block user | Salma Mahameed |
-| UC-22 | Manage Users | Admin | Unblock user | Salma Mahameed |
-| UC-23 | Manage Reports | Admin | View reports | Salma Mahameed |
-| UC-24 | Manage Reports | Admin | Remove report | Salma Mahameed |
-| UC-25 | Manage Reports | Admin | Dismiss flags | Salma Mahameed |
+| F-1.1 | Home | Visitor | View Home | Salma Mahameed |
+| F-1.2 | Register | Visitor | Register | Salma Mahameed |
+| F-1.3 | Register | Visitor | Verify email | Salma Mahameed |
+| F-1.4 | Login | User/Admin | Sign in | Salma Mahameed |
+| F-1.5 | Login | Visitor/User | Reset password | Salma Mahameed |
+| F-1.6 | Authenticated pages | User/Admin | Sign out | Salma Mahameed |
+| F-1.7 | Login / protected pages | User/Admin | Check role | Salma Mahameed |
+| F-1.8 | Community | User | View reports | Salma Mahameed |
+| F-1.9 | Community | User | Filter reports | Salma Mahameed |
+| F-1.10 | Create Report | User | Create report | Salma Mahameed |
+| F-1.11 | Create Report | User | Upload photo | Salma Mahameed |
+| F-1.12 | Community | User | Vote on report | Salma Mahameed |
+| F-1.13 | Community | User | View community agreement | Salma Mahameed |
+| F-1.14 | Community | User | Flag report | Salma Mahameed |
+| F-1.15 | Community / Create Report | Author | Edit report | Salma Mahameed |
+| F-1.16 | Community | Author | Delete report | Salma Mahameed |
+| F-1.17 | Community / Manage Reports | System | Expire reports | Salma Mahameed |
+| F-1.18 | Admin Dashboard | Admin | View statistics | Salma Mahameed |
+| F-1.19 | Manage Users | Admin | View users | Salma Mahameed |
+| F-1.20 | Manage Users | Admin | Search users | Salma Mahameed |
+| F-1.21 | Manage Users | Admin | Block user | Salma Mahameed |
+| F-1.22 | Manage Users | Admin | Unblock user | Salma Mahameed |
+| F-1.23 | Manage Reports | Admin | View reports | Salma Mahameed |
+| F-1.24 | Manage Reports | Admin | Remove report | Salma Mahameed |
+| F-1.25 | Manage Reports | Admin | Dismiss flags | Salma Mahameed |
 
 ## Detailed scenarios
 
-### UC-01 — View Home
+### F-1.1 — View Home
 - Screen: Home
 - Actor: Visitor
 - Precondition: None
@@ -46,7 +46,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Invalid navigation: return Home; authentication links open their respective pages.
 - Postcondition: Public content displayed; no data changed.
 
-### UC-02 — Register
+### F-1.2 — Register
 - Screen: Register
 - Actor: Visitor
 - Precondition: Email not registered; valid name/password.
@@ -54,7 +54,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Invalid/duplicate input or service failure: display error, remain on form.
 - Postcondition: Unconfirmed account exists; verification required.
 
-### UC-03 — Verify email
+### F-1.3 — Verify email
 - Screen: Register
 - Actor: Visitor
 - Precondition: Unconfirmed account and email code.
@@ -62,7 +62,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Invalid/expired code: error; request resend.
 - Postcondition: Account confirmed; login available.
 
-### UC-04 — Sign in
+### F-1.4 — Sign in
 - Screen: Login
 - Actor: User/Admin
 - Precondition: Confirmed account, valid credentials.
@@ -70,7 +70,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Wrong credentials, blocked account or additional challenge: reject; clear failed session.
 - Postcondition: Authenticated session; Community or Admin Dashboard.
 
-### UC-05 — Reset password
+### F-1.5 — Reset password
 - Screen: Login
 - Actor: Visitor/User
 - Precondition: Existing account with verified email.
@@ -78,7 +78,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Invalid code/password: error; retry code request if needed.
 - Postcondition: Password changed; user can sign in.
 
-### UC-06 — Sign out
+### F-1.6 — Sign out
 - Screen: Authenticated pages
 - Actor: User/Admin
 - Precondition: Authenticated session.
@@ -86,7 +86,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: If session already missing, return Home.
 - Postcondition: Browser session cleared; other issued tokens not revoked.
 
-### UC-07 — Check role
+### F-1.7 — Check role
 - Screen: Login / protected pages
 - Actor: User/Admin
 - Precondition: Valid Cognito ID token.
@@ -94,7 +94,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Missing/invalid token: 401; blocked or insufficient role: 403.
 - Postcondition: Authorized operation only; admin navigation restricted.
 
-### UC-08 — View reports
+### F-1.8 — View reports
 - Screen: Community
 - Actor: User
 - Precondition: Authenticated unblocked user.
@@ -102,7 +102,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: No results: show empty state; API error: show message.
 - Postcondition: Current community reports shown.
 
-### UC-09 — Filter reports
+### F-1.9 — Filter reports
 - Screen: Community
 - Actor: User
 - Precondition: Report list loaded.
@@ -110,15 +110,15 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: No match: empty state; clear filter to restore list.
 - Postcondition: Filtered view; database unchanged.
 
-### UC-10 — Create report
+### F-1.10 — Create report
 - Screen: Create Report
 - Actor: User
 - Precondition: Authenticated unblocked user.
-- Main flow: Enter resort, category, title and description; optionally upload photo; submit; validate and save new UUID record.
+- Main flow: Select a catalog resort, category, title and description; optionally upload photo; submit; validate and save new UUID record.
 - Alternative/error flow: Invalid fields/upload: display error; no report published.
 - Postcondition: Published report, zero votes/flags, expiry in 72 hours.
 
-### UC-11 — Upload photo
+### F-1.11 — Upload photo
 - Screen: Create Report
 - Actor: User
 - Precondition: Authenticated user; JPEG/PNG/WebP up to 5 MB.
@@ -126,7 +126,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Invalid file or upload failure: reject; retry.
 - Postcondition: Private photo linked on successful report creation/edit.
 
-### UC-12 — Vote on report
+### F-1.12 — Vote on report
 - Screen: Community
 - Actor: User
 - Precondition: Active report by another user; no previous vote.
@@ -134,7 +134,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Own/invalid vote: 400; duplicate/inactive: 409.
 - Postcondition: One immutable vote recorded; counter updated atomically.
 
-### UC-13 — View community agreement
+### F-1.13 — View community agreement
 - Screen: Community
 - Actor: User
 - Precondition: Report visible.
@@ -142,7 +142,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Zero votes: not yet rated.
 - Postcondition: Community opinion displayed, not verified safety advice.
 
-### UC-14 — Flag report
+### F-1.14 — Flag report
 - Screen: Community
 - Actor: User
 - Precondition: Active report by another user; no previous flag.
@@ -150,7 +150,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Own report: 400; duplicate/inactive: 409; cancel: no change.
 - Postcondition: Flag pending admin review.
 
-### UC-15 — Edit report
+### F-1.15 — Edit report
 - Screen: Community / Create Report
 - Actor: Author
 - Precondition: Own active report.
@@ -158,7 +158,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Other author: 403; inactive: 409; validation error: stay on form.
 - Postcondition: Updated record; original expiry retained.
 
-### UC-16 — Delete report
+### F-1.16 — Delete report
 - Screen: Community
 - Actor: Author
 - Precondition: Own active report.
@@ -166,7 +166,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Cancel: no change; other author: 403; inactive: 409.
 - Postcondition: Hidden from public list; history retained.
 
-### UC-17 — Expire reports
+### F-1.17 — Expire reports
 - Screen: Community / Manage Reports
 - Actor: System
 - Precondition: Report has expires_at.
@@ -174,7 +174,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Before deadline: report remains visible if published.
 - Postcondition: Expired report hidden; not physically deleted.
 
-### UC-18 — View statistics
+### F-1.18 — View statistics
 - Screen: Admin Dashboard
 - Actor: Admin
 - Precondition: Authenticated current admin.
@@ -182,7 +182,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Insufficient permission: 403; service error: show message.
 - Postcondition: Statistics displayed; no mutation.
 
-### UC-19 — View users
+### F-1.19 — View users
 - Screen: Manage Users
 - Actor: Admin
 - Precondition: Current admin.
@@ -190,7 +190,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: No users: empty table; forbidden: 403.
 - Postcondition: User list displayed.
 
-### UC-20 — Search users
+### F-1.20 — Search users
 - Screen: Manage Users
 - Actor: Admin
 - Precondition: User list loaded.
@@ -198,7 +198,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: No matching users: empty state; clear filter restores list.
 - Postcondition: Filtered view; no mutation.
 
-### UC-21 — Block user
+### F-1.21 — Block user
 - Screen: Manage Users
 - Actor: Admin
 - Precondition: Current admin; target exists and is not admin/self.
@@ -206,7 +206,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Cancel: no change; protected target: 403; missing target: 404.
 - Postcondition: Module rejects subsequent requests from blocked account.
 
-### UC-22 — Unblock user
+### F-1.22 — Unblock user
 - Screen: Manage Users
 - Actor: Admin
 - Precondition: Current admin; target is blocked regular user.
@@ -214,7 +214,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Cancel/protected/missing target: no mutation or error.
 - Postcondition: Module access restored with valid authentication.
 
-### UC-23 — View reports
+### F-1.23 — View reports
 - Screen: Manage Reports
 - Actor: Admin
 - Precondition: Current admin.
@@ -222,7 +222,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: No matches: empty state; forbidden: 403.
 - Postcondition: Admin report list displayed.
 
-### UC-24 — Remove report
+### F-1.24 — Remove report
 - Screen: Manage Reports
 - Actor: Admin
 - Precondition: Current admin; report exists and is published.
@@ -230,7 +230,7 @@ Visitor: public home, registration, email verification, login and password recov
 - Alternative/error flow: Cancel: no change; missing: 404; invalid status: 409.
 - Postcondition: Report removed from community, record retained.
 
-### UC-25 — Dismiss flags
+### F-1.25 — Dismiss flags
 - Screen: Manage Reports
 - Actor: Admin
 - Precondition: Current admin; report has pending flags.
@@ -240,8 +240,8 @@ Visitor: public home, registration, email verification, login and password recov
 
 ## Team interfaces
 - Users, Community & Admin: Salma Mahameed.
-- Resorts & Recommendations: feature/resorts-recommendations (owner to be filled by team).
-- Trips & Alerts: feature/trips-alerts (owner to be filled by team).
-- Shared auth, Dashboard navigation, resort ID convention and global numbering require team review.
+- Resorts & Recommendations: feature/resorts-recommendations (see shared feature registry).
+- Trips & Alerts: feature/trips-alerts (see shared feature registry).
+- Shared contracts are defined in Documentation/Integration; Dashboard switches on when the real page is implemented.
 
 Design specification; deployment and runtime acceptance tests are not claimed complete.

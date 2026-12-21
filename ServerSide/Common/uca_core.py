@@ -15,6 +15,7 @@ cognito = boto3.client("cognito-idp")
 s3 = boto3.client("s3", config=Config(signature_version="s3v4"))
 users = dynamodb.Table(os.environ["UCA_USERS_TABLE"])
 reports = dynamodb.Table(os.environ["UCA_REPORTS_TABLE"])
+resorts = dynamodb.Table(os.environ["ALPINE_RESORTS_TABLE"])
 interactions = dynamodb.Table(os.environ["UCA_INTERACTIONS_TABLE"])
 bucket = os.environ["UCA_PHOTOS_BUCKET"]
 pool_id = os.environ["UCA_POOL_ID"]
@@ -84,6 +85,7 @@ def group_names(value):
     return {v.strip().strip('"').strip("'") for v in value.strip("[]").split(",") if v.strip()}
 
 
+# F-1.4, F-1.7 — shared authentication and account blocking for every module.
 def actor_from(event):
     claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
     if not claims.get("sub") or claims.get("token_use") != "id" or claims.get("aud") != client_id:
@@ -91,17 +93,17 @@ def actor_from(event):
     user_id = claims["sub"]
     role = "admin" if "admins" in group_names(claims.get("cognito:groups")) else "user"
     existing = users.get_item(Key={"user_id": user_id}, ConsistentRead=True).get("Item", {})
-    if existing.get("status") == "blocked":
+    if existing.get("status", "active") != "active":
         raise ApiError(403, "Your access to AlpineAlert has been blocked.")
     # Preserve status, including a concurrent administrator block.
     try:
         result = users.update_item(
             Key={"user_id": user_id},
-            UpdateExpression="SET #n = :name, email = :email, #r = :role, #s = if_not_exists(#s, :active), created_at = if_not_exists(created_at, :now)",
-            ConditionExpression="attribute_not_exists(#s) OR #s <> :blocked",
+            UpdateExpression="SET #n = if_not_exists(#n, :name), email = :email, #r = :role, #s = if_not_exists(#s, :active), created_at = if_not_exists(created_at, :now)",
+            ConditionExpression="attribute_not_exists(#s) OR #s = :active",
             ExpressionAttributeNames={"#n": "name", "#r": "role", "#s": "status"},
             ExpressionAttributeValues={":name": claims.get("name", "Skier"), ":email": claims.get("email", ""), ":role": role,
-                                       ":active": "active", ":blocked": "blocked", ":now": now()},
+                                       ":active": "active", ":now": now()},
             ReturnValues="ALL_NEW",
         )
     except ClientError as error:
@@ -111,6 +113,7 @@ def actor_from(event):
     return result["Attributes"]
 
 
+# F-1.7 — current administrator authorization.
 def require_admin(actor):
     if actor["role"] != "admin":
         raise ApiError(403, "Administrator access is required.")

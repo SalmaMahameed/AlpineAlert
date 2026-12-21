@@ -6,6 +6,7 @@ from Community.uca_reports import (
     change_report, create_report, get_report, interact, list_reports, present, upload_request, visible,
 )
 from Admin.uca_admin import moderate, stats
+from Resorts.shared_catalog import list_catalog, get_resort
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -21,8 +22,13 @@ def lambda_handler(event, context):
             require_admin(actor)
         if route == "GET /users/me":
             return response(200, actor)
+        if route == "GET /resorts":
+            return response(200, {"items": list_catalog()})
+        if route == "GET /resorts/{resort_id}":
+            return response(200, get_resort(params.get("resort_id")))
         if route == "GET /reports":
-            return response(200, {"items": list_reports()})
+            query = event.get("queryStringParameters") or {}
+            return response(200, {"items": list_reports(resort_id=query.get("resort_id"))})
         if route == "POST /reports":
             return response(201, create_report(actor, body_of(event)))
         if route == "POST /reports/upload":

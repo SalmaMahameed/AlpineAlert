@@ -1,6 +1,6 @@
 # AlpineAlert — Detailed DynamoDB design
 
-Based on the existing UCA Python handlers and SAM template. S = DynamoDB String; N = Number. No SQL foreign keys; logical relationships are checked by application code. No GSI or DynamoDB TTL is configured in the development template.
+Based on the existing UCA Python handlers and SAM template. S = DynamoDB String; N = Number. No SQL foreign keys; logical relationships are checked by application code. The shared template adds Reports.ByResort and Users.ByPresence; no report TTL is configured.
 
 ## Users
 | Field | Type | Key / requirement | Meaning |
@@ -18,7 +18,9 @@ Based on the existing UCA Python handlers and SAM template. S = DynamoDB String;
 | report_id | S | PK; required | UUID |
 | author_id | S | Required | Author Cognito sub |
 | author_name | S | Required | Display name snapshot |
-| resort | S | Required | Resort ID/name; max 100 chars |
+| resort_id | S | Required | Canonical key in Resorts; ByResort GSI PK |
+| resort_name | S | Required | Display-name snapshot from the catalog |
+| queue_minutes | N | Optional | Integer 0–600 only on crowd reports |
 | category | S | Required | snow | crowd | slope | hazard | other |
 | title | S | Required | 1–120 chars |
 | description | S | Required | 1–2000 chars |
@@ -60,7 +62,9 @@ erDiagram
       string report_id PK
       string author_id
       string author_name
-      string resort
+      string resort_id
+      string resort_name
+      number queue_minutes
       string category
       string title
       string description
@@ -88,7 +92,7 @@ One report belongs to one author; one user can write many reports. A report can 
 |---|---|---|---|
 | Read/sync current user | Users | GetItem consistent + conditional UpdateItem | user_id; deny blocked |
 | List community | Reports | Paginated Scan + filter + sort | published and expires_at > now; created_at descending |
-| Filter community | Loaded list | Client filter | resort substring, case-insensitive |
+| Filter community | Loaded list | Client filter | resort name or ID substring, case-insensitive; API optional ByResort query |
 | Read/edit/delete report | Reports | GetItem + conditional UpdateItem | report_id; author, published, expiry |
 | Create report | Reports | Conditional PutItem | Unique report_id; zero counters |
 | Vote/flag | Reports + Interactions | TransactWriteItems | Composite key report_id + actor_key; conditional counter increment |
@@ -101,5 +105,5 @@ One report belongs to one author; one user can write many reports. A report can 
 - 72-hour report lifetime (read-time filtering; no physical deletion); soft removal/deletion retains history.
 - Duplicate interaction protection and counter consistency via transaction. Dismissed flags retain their interaction rows; flags counts pending complaints only.
 - Photos private in S3, declared MIME JPEG/PNG/WebP, max 5 MB; 30-day object lifecycle. Content scanning is not implemented.
-- Scan is suitable only for small development data; production needs query-oriented indexes, pagination, retention and cost controls.
+- Unfiltered scans are suitable only for small development data; production needs query-oriented indexes, pagination, retention and cost controls.
 - Example data in Data/UCA is synthetic and illustrative only. Demo sub values do not provision Cognito identities; do not import to live AWS unchanged. Dates are fixed; expiry is relative to the actual read time.

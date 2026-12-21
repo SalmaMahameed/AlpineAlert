@@ -5,6 +5,7 @@ from Community.uca_reports import get_report, present
 from Users.uca_users import list_users
 
 
+# F-1.18
 def stats():
     accounts = list_users()
     items = scan_all(reports)
@@ -19,6 +20,7 @@ def stats():
     }
 
 
+# F-1.24, F-1.25
 def moderate(report_id, body):
     item = get_report(report_id)
     action = body.get("action")

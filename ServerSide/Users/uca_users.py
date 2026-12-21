@@ -13,6 +13,7 @@ def cognito_admin_ids():
     return result
 
 
+# F-1.19, F-1.20 — administrator user directory.
 def list_users():
     profiles = {u["user_id"]: u for u in scan_all(users)}
     admins = cognito_admin_ids()
@@ -26,13 +27,14 @@ def list_users():
                 continue
             status = profiles.get(user_id, {}).get("status", "active")
             result.append({
-                "user_id": user_id, "name": attrs.get("name", ""),
+                "user_id": user_id, "name": profiles.get(user_id, {}).get("name", attrs.get("name", "")),
                 "email": attrs.get("email", ""), "role": "admin" if user_id in admins else "user",
                 "status": status, "confirmed": account.get("UserStatus") == "CONFIRMED",
             })
     return sorted(result, key=lambda item: item["email"].lower())
 
 
+# F-1.21, F-1.22 — change application access.
 def set_user_status(actor, target_id, body):
     status = body.get("status")
     if status not in ("active", "blocked"):

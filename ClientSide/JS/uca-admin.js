@@ -2,6 +2,7 @@ ucaReady.then(user=>{
     if(!user)return;
     const {byId,api,node,action,message}=UCA;
     function cell(row,value){row.append(node("td",value));}
+    // F-1.18
     async function dashboard(){
         const data=await api("/admin/stats");
         const stats=byId("stats");stats.replaceChildren();
@@ -10,13 +11,14 @@ ucaReady.then(user=>{
         }
     }
     let reports=[],users=[];
+    // F-1.23, F-1.24, F-1.25
     function renderReports(){
         const body=byId("admin-reports"); body.replaceChildren();
         const filter=byId("status-filter").value;
         for(const r of reports.filter(r=>filter==="all"||(filter==="flagged"?r.flags>0:r.status===filter))){
             const row=node("tr"); const report=node("td");report.append(node("strong",r.title),node("p",r.description,"uca-report-description"));
             if(r.photo_url){const a=node("a","View photo");a.href=r.photo_url;a.target="_blank";a.rel="noopener noreferrer";report.append(a);}
-            row.append(report);cell(row,r.resort);cell(row,r.status+(r.expired?" (expired)":""));cell(row,r.flags);
+            row.append(report);cell(row,r.resort_name || r.resort_id || r.resort);cell(row,r.status+(r.expired?" (expired)":""));cell(row,r.flags);
             const td=node("td",null,"uca-table-actions");
             const path="/admin/reports/"+encodeURIComponent(r.report_id);
             if(r.status==="published")td.append(action("Remove",async()=>{if(confirm("Remove this report?")){await api(path,"PATCH",{action:"remove"});await loadReports();}},"btn--danger"));
@@ -26,6 +28,7 @@ ucaReady.then(user=>{
         if(!body.children.length){const row=node("tr");const td=node("td","No matching reports.");td.colSpan=5;row.append(td);body.append(row);}
     }
     async function loadReports(){reports=(await api("/admin/reports")).items;renderReports();}
+    // F-1.19–F-1.22
     function renderUsers(){
         const body=byId("admin-users");body.replaceChildren();
         const filter=byId("user-filter").value.trim().toLowerCase();

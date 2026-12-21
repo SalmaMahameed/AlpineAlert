@@ -1,12 +1,12 @@
-# UCA HTTP API contract (draft)
+# UCA HTTP API contract (shared baseline)
 
 Base URL: stack output ApiBaseUrl. All routes require Authorization: Bearer <Cognito ID token>. API Gateway validates signature, issuer, audience and expiry. Lambda checks token_use, current application block status, ownership and current administrator group membership as appropriate.
 
 | Method | Route | Body / response |
 |---|---|---|
 | GET | /users/me | User profile incl. user_id, role and status |
-| GET | /reports | {items: Report[]} (active only) |
-| POST | /reports | {resort, category, title, description, photo_key?} → 201 Report |
+| GET | /reports?resort_id=<optional ID> | {items: Report[]} (active only) |
+| POST | /reports | {resort_id, category, title, description, queue_minutes?, photo_key?} → 201 Report |
 | POST | /reports/upload | {content_type} → {url, fields, key} (S3 POST) |
 | GET | /reports/{report_id} | Report if active |
 | PATCH | /reports/{report_id} | Complete editable report fields; author only |
@@ -23,4 +23,4 @@ Report responses expose photo_url rather than photo_key. Signed URLs expire afte
 
 Registration, confirmation, resend, sign-in and password reset call Cognito directly using the public app client without a secret. No AWS access keys are used by browser code. ID tokens are kept in sessionStorage; sign-out clears the local token, not already-issued JWTs on other devices. Re-authenticate after expiry.
 
-The UCA stack is a development proposal, not the final merged project contract. Coordinate routes, JWT and status enforcement with the other modules. The browser redirects a normal user to Community until the final shared dashboard path is agreed.
+See Documentation/Integration/Shared-Contract.md and Documentation/API/AlpineAlert.openapi.json. The browser redirects a normal user to Community until Roi ships dashboard.html. GET /resorts and GET /resorts/{resort_id} return the shared catalog.

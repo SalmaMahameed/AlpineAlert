@@ -11,12 +11,12 @@
 aws sts get-caller-identity
 sam validate --lint --template-file Infrastructure/uca-template.yaml
 sam build --template-file Infrastructure/uca-template.yaml
-sam deploy --guided --stack-name alpinealert-uca-dev --region us-east-1 --capabilities CAPABILITY_IAM
+sam deploy --guided --stack-name alpinealert-dev --region us-east-1 --capabilities CAPABILITY_IAM
 ```
 
 During guided deployment allow IAM role creation only if authorized. Keep the local origin parameter at its default for port 5500, or provide your exact Live Server origin. For a shared deployment, add the team's HTTPS origin. Do not set broad wildcard production CORS.
 
-Copy the public stack outputs Region, UserPoolId, ClientId and ApiBaseUrl into ClientSide/JS/uca-config.js locally. These are public identifiers, not credentials. No client secret is needed. For a real shared deployment, agree on a common config and one user pool. Do not deploy separate pools for every module in the final architecture.
+Copy the public stack outputs Region, UserPoolId, ClientId and ApiBaseUrl into ClientSide/JS/uca-config.js locally. These are public identifiers, not credentials. No client secret is needed. Use the single shared config and UserPool. The integration baseline provisions all shared tables. See Documentation/Integration/Developer-Checklist.md. Before creating a report, load development catalog data using Data/Shared/README.md.
 
 Open ClientSide/HTML/home.html using Live Server. Register an account with an email you control and confirm it. For an administrator, create and verify a separate test account, then in the Cognito console select the pool → Users → account → add to group admins. Sign out and back in. Regular users must not be able to add themselves to the admin group.
 
@@ -33,7 +33,7 @@ Then complete Documentation/Architecture/uca-integration-checklist.md against a 
 
 ## Scope and known limitations
 - No live AWS resources are created by committing the source. Deploy/validation and browser testing remain required.
-- The development template does not deploy the shared website, CloudFront, the team's other modules, or a shared resort directory. Login routes to Community for regular users until Dashboard is ready.
+- The development template provisions the shared catalog and 13 tables, but does not yet deploy the shared website, CloudFront or the remaining Roi/Jenny functions. Login routes to Community for regular users until Dashboard is ready.
 - For the small student prototype, list APIs scan all records. No refresh-token flow, image malware/content scanning, production monitoring, automated retention for DynamoDB data, or full security hardening is implemented. User-provided image content is limited by declared MIME type and size, not decoded or scanned.
 - Application blocking is checked by this module on every authenticated API request; other modules must use the same policy. Already-running requests and signed photo URLs can remain valid briefly.
 - The default S3 photo lifecycle is 30 days. Admin history may contain expired photo links.

@@ -1,7 +1,7 @@
 // Module-specific helpers; no AWS secrets belong in browser code.
 (() => {
     "use strict";
-    const config = window.AlpineUCAConfig;
+    const config = window.AlpineConfig;
     const key = "alpinealert.uca.idToken";
     const byId = id => document.getElementById(id);
     function message(text, type = "error") {
@@ -75,5 +75,6 @@
         });
         return b;
     }
-    window.UCA = {byId, message, token, saveToken, signOut, cognito, api, bindForm, node, action};
+    window.AlpineAlert = {byId, message, token, saveToken, signOut, cognito, api, bindForm, node, action};
+    window.UCA = window.AlpineAlert; // same session for all modules
 })();

@@ -3,7 +3,6 @@
     "report_id": "demo-report-01",
     "author_id": "demo-user-01",
     "author_name": "Demo Skier A",
-    "resort": "DEMO-RESORT-A",
     "category": "snow",
     "title": "Sample snow observation",
     "description": "Synthetic example only; not actual resort conditions.",
@@ -13,13 +12,14 @@
     "expires_at": 1797638400,
     "up_votes": 1,
     "down_votes": 0,
-    "flags": 1
+    "flags": 1,
+    "resort_id": "demo-resort-a",
+    "resort_name": "Demo Resort A"
   },
   {
     "report_id": "demo-report-02",
     "author_id": "demo-user-02",
     "author_name": "Demo Skier B",
-    "resort": "DEMO-RESORT-B",
     "category": "crowd",
     "title": "Sample removed report",
     "description": "Synthetic moderation example.",
@@ -29,6 +29,9 @@
     "expires_at": 1797638400,
     "up_votes": 0,
     "down_votes": 0,
-    "flags": 0
+    "flags": 0,
+    "resort_id": "demo-resort-b",
+    "resort_name": "Demo Resort B",
+    "queue_minutes": 12
   }
 ]
