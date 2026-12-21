@@ -1,0 +1,34 @@
+[
+  {
+    "user_id": "demo-user-01",
+    "name": "Demo Skier A",
+    "email": "skier-a@example.invalid",
+    "role": "user",
+    "status": "active",
+    "created_at": 1797379200
+  },
+  {
+    "user_id": "demo-user-02",
+    "name": "Demo Skier B",
+    "email": "skier-b@example.invalid",
+    "role": "user",
+    "status": "active",
+    "created_at": 1797379200
+  },
+  {
+    "user_id": "demo-admin-01",
+    "name": "Demo Moderator",
+    "email": "moderator@example.invalid",
+    "role": "admin",
+    "status": "active",
+    "created_at": 1797379200
+  },
+  {
+    "user_id": "demo-user-03",
+    "name": "Demo Skier C",
+    "email": "skier-c@example.invalid",
+    "role": "user",
+    "status": "blocked",
+    "created_at": 1797379200
+  }
+]

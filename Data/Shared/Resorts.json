@@ -1,0 +1,28 @@
+[
+  {
+    "resort_id": "demo-resort-a",
+    "name": "Demo Resort A",
+    "country": "DEMO",
+    "region": "Synthetic test region",
+    "time_zone": "UTC",
+    "supported_levels": [
+      "BEGINNER",
+      "INTERMEDIATE",
+      "ADVANCED"
+    ],
+    "active": true
+  },
+  {
+    "resort_id": "demo-resort-b",
+    "name": "Demo Resort B",
+    "country": "DEMO",
+    "region": "Synthetic test region",
+    "time_zone": "UTC",
+    "supported_levels": [
+      "BEGINNER",
+      "INTERMEDIATE",
+      "ADVANCED"
+    ],
+    "active": true
+  }
+]

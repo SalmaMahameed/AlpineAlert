@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlpineAlert | Manage Reports</title>
+    <link rel="stylesheet" href="../CSS/variables.css">
+    <link rel="stylesheet" href="../CSS/global.css">
+    <link rel="stylesheet" href="../CSS/layout.css">
+    <link rel="stylesheet" href="../CSS/components.css">
+    <link rel="stylesheet" href="../CSS/responsive.css">
+    <link rel="stylesheet" href="../CSS/users-community-admin.css">
+    <script defer src="../JS/uca-config.js"></script>
+    <script defer src="../JS/uca-api.js"></script>
+    <script defer src="../JS/layout.js"></script>
+    <script defer src="../JS/uca-session.js"></script>
+    <script defer src="../JS/uca-admin.js"></script>
+</head>
+<body data-protected="true">
+<div class="app-shell">
+<aside class="sidebar" id="app-sidebar"><a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a><p class="sidebar-label">Community</p><nav aria-label="Workspace"><a href="community.html">Community</a><a href="create-report.html">Create Report</a><a href="home.html">Home</a></nav><div id="admin-nav" hidden><p class="sidebar-label">Administration</p><nav aria-label="Administration"><a href="admin-dashboard.html">Admin Dashboard</a><a href="manage-reports.html" aria-current="page">Manage Reports</a><a href="manage-users.html">Manage Users</a></nav></div></aside>
+<div class="app-main"><header class="app-header"><div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Manage Reports</strong></div><div class="actions"><span id="account-name" class="text-muted"></span><button id="logout" type="button" class="btn btn--outline">Sign out</button></div></header>
+<main class="app-content stack" data-admin="true"><div><p class="eyebrow text-muted">AlpineAlert</p><h1>Manage Reports</h1><p class="text-muted">Review reports and resolve community complaints.</p></div><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><div id="protected-content" hidden class="stack"><div class="card"><div class="field"><label for="status-filter">Filter</label><select id="status-filter"><option value="all">All reports</option><option value="flagged">Flagged reports</option><option value="published">Published</option><option value="removed">Removed</option><option value="deleted">Deleted by author</option></select></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Report</th><th>Resort</th><th>Status</th><th>Pending flags</th><th>Actions</th></tr></thead><tbody id="admin-reports"></tbody></table></div></div></div><p id="auth-loading" class="text-muted">Checking your account…</p></main></div></div>
+</body>
+</html>

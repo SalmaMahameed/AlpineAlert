@@ -1,0 +1,215 @@
+{
+  "Users": {
+    "partition_key": {
+      "name": "user_id",
+      "type": "S"
+    },
+    "sort_key": null,
+    "indexes": [
+      {
+        "name": "ByPresence",
+        "partition_key": {
+          "name": "present_resort_id",
+          "type": "S"
+        },
+        "sort_key": {
+          "name": "present_until",
+          "type": "N"
+        }
+      }
+    ],
+    "stream": null
+  },
+  "Reports": {
+    "partition_key": {
+      "name": "report_id",
+      "type": "S"
+    },
+    "sort_key": null,
+    "indexes": [
+      {
+        "name": "ByResort",
+        "partition_key": {
+          "name": "resort_id",
+          "type": "S"
+        },
+        "sort_key": {
+          "name": "created_at",
+          "type": "N"
+        }
+      }
+    ],
+    "stream": null
+  },
+  "Interactions": {
+    "partition_key": {
+      "name": "report_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "actor_key",
+      "type": "S"
+    },
+    "indexes": [],
+    "stream": null
+  },
+  "Resorts": {
+    "partition_key": {
+      "name": "resort_id",
+      "type": "S"
+    },
+    "sort_key": null,
+    "indexes": [],
+    "stream": null
+  },
+  "Forecasts": {
+    "partition_key": {
+      "name": "resort_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "slot_utc",
+      "type": "N"
+    },
+    "indexes": [],
+    "stream": "NEW_AND_OLD_IMAGES"
+  },
+  "Trips": {
+    "partition_key": {
+      "name": "trip_id",
+      "type": "S"
+    },
+    "sort_key": null,
+    "indexes": [],
+    "stream": null
+  },
+  "TripMembers": {
+    "partition_key": {
+      "name": "trip_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "user_id",
+      "type": "S"
+    },
+    "indexes": [
+      {
+        "name": "ByUser",
+        "partition_key": {
+          "name": "user_id",
+          "type": "S"
+        },
+        "sort_key": {
+          "name": "trip_id",
+          "type": "S"
+        }
+      }
+    ],
+    "stream": null
+  },
+  "TripDays": {
+    "partition_key": {
+      "name": "trip_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "day_date",
+      "type": "S"
+    },
+    "indexes": [
+      {
+        "name": "ByResortDay",
+        "partition_key": {
+          "name": "resort_id",
+          "type": "S"
+        },
+        "sort_key": {
+          "name": "day_trip_key",
+          "type": "S"
+        }
+      }
+    ],
+    "stream": null
+  },
+  "Proposals": {
+    "partition_key": {
+      "name": "trip_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "proposal_id",
+      "type": "S"
+    },
+    "indexes": [],
+    "stream": null
+  },
+  "Votes": {
+    "partition_key": {
+      "name": "proposal_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "user_id",
+      "type": "S"
+    },
+    "indexes": [],
+    "stream": null
+  },
+  "AlertSettings": {
+    "partition_key": {
+      "name": "user_id",
+      "type": "S"
+    },
+    "sort_key": null,
+    "indexes": [],
+    "stream": null
+  },
+  "AlertTargets": {
+    "partition_key": {
+      "name": "resort_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "user_id",
+      "type": "S"
+    },
+    "indexes": [
+      {
+        "name": "ByTargetUser",
+        "partition_key": {
+          "name": "user_id",
+          "type": "S"
+        },
+        "sort_key": {
+          "name": "resort_id",
+          "type": "S"
+        }
+      }
+    ],
+    "stream": null
+  },
+  "Notifications": {
+    "partition_key": {
+      "name": "user_id",
+      "type": "S"
+    },
+    "sort_key": {
+      "name": "notification_id",
+      "type": "S"
+    },
+    "indexes": [
+      {
+        "name": "ByCreated",
+        "partition_key": {
+          "name": "user_id",
+          "type": "S"
+        },
+        "sort_key": {
+          "name": "created_key",
+          "type": "S"
+        }
+      }
+    ],
+    "stream": null
+  }
+}

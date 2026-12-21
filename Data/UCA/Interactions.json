@@ -1,0 +1,14 @@
+[
+  {
+    "report_id": "demo-report-01",
+    "actor_key": "vote#demo-user-02",
+    "value": "up",
+    "created_at": 1797382800
+  },
+  {
+    "report_id": "demo-report-01",
+    "actor_key": "flag#demo-user-02",
+    "value": "flag",
+    "created_at": 1797382800
+  }
+]
