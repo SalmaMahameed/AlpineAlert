@@ -4,12 +4,28 @@ window.alpineReady = new Promise(resolve => {
         const {byId, message, api, token, signOut, node} = UCA;
         const content = byId("protected-content");
         const logout = byId("logout");
+        const loading = byId("auth-loading");
+        const adminNav = byId("admin-nav");
+        const account = byId("account-name");
+        const main = document.querySelector("main");
+        const notice = byId("message");
+        document.body.dataset.protected = "true";
+        if (content) content.hidden = true;
+        if (!content || !logout || !loading || !adminNav || !account || !main || !notice) {
+            if (loading) loading.hidden = true;
+            const error = node("p", "This page is missing required account controls.");
+            error.setAttribute("role", "alert");
+            document.body.prepend(error);
+            resolve(null);
+            return;
+        }
         function clearView() {
             content.hidden = true;
-            byId("admin-nav").hidden = true;
-            byId("account-name").textContent = "";
+            adminNav.hidden = true;
+            account.textContent = "";
             logout.hidden = true;
         }
+        clearView();
         logout.addEventListener("click", () => {
             clearView();
             signOut();
@@ -42,28 +58,37 @@ window.alpineReady = new Promise(resolve => {
         }
         try {
             if (!token()) throw new Error("Sign in to access this page.");
-            logout.hidden = false;
             const user = await api("/users/me");
-            if (user.status !== "active") {
-                signOut();
-                logout.hidden = true;
-                throw new Error("This account is not active.");
-            }
-            byId("account-name").textContent = user.name || user.email || "Skier";
-            if (document.querySelector("main").dataset.admin === "true" && user.role !== "admin") {
+            logout.hidden = false;
+            account.textContent = user.name || user.email || "Skier";
+            if (main.dataset.admin === "true" && user.role !== "admin") {
                 throw new Error("Administrator access is required.");
             }
-            byId("admin-nav").hidden = user.role !== "admin";
+            adminNav.hidden = user.role !== "admin";
+            const nav = document.querySelector('nav[aria-label="Workspace"]');
+            if (nav && AlpineConfig.userLandingPage === "dashboard.html" && !nav.querySelector('a[href="dashboard.html"]')) {
+                const dashboard = node("a", "Dashboard");
+                dashboard.href = "dashboard.html";
+                nav.prepend(dashboard);
+            }
             content.hidden = false;
             resolve(user);
         } catch (error) {
-            message(error.message);
+            // A module may place its own message box inside the still-hidden page.
+            let target = notice;
+            if (content.contains(notice)) {
+                target = node("p", error.message, "uca-message error");
+                target.setAttribute("role", "alert");
+                content.before(target);
+            } else {
+                message(error.message);
+            }
             const link = node("a", "Go to login");
             link.href = "login.html";
-            byId("message").append(" ", link);
+            target.append(" ", link);
             resolve(null);
         } finally {
-            byId("auth-loading").hidden = true;
+            loading.hidden = true;
         }
     });
 });

@@ -12,6 +12,29 @@ ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = "https://alpinealert.test"
 HTML = ORIGIN + "/ClientSide/HTML/"
 TOKEN = "alpinealert.uca.idToken"
+# A minimal second module exercises shared sign-in without requiring another branch.
+DASHBOARD = """
+<body>
+  <p id="auth-loading">Loading</p>
+  <main id="protected-content" hidden data-admin="false">
+    <span id="account-name"></span><a id="admin-nav" hidden>Admin</a>
+    <button id="logout">Logout</button>
+    <a href="community.html">Community</a>
+    <p id="message" hidden></p><output id="count"></output>
+  </main>
+  <script src="../JS/uca-config.js"></script>
+  <script src="../JS/uca-api.js"></script>
+  <script src="../JS/uca-session.js"></script>
+  <script>
+    alpineReady.then(async () => {
+      try {
+        const data = await AlpineAlert.request("/dashboard", {method: "GET"});
+        document.getElementById("count").textContent = data.favorite_count;
+      } catch (error) { AlpineAlert.message(error.message); }
+    });
+  </script>
+</body>
+"""
 PAGES = {
     "home": ".uca-hero", "login": "#login-form", "register": "#register-form",
     "community": "#reports article", "create-report": "#report-form",
@@ -45,6 +68,8 @@ class BrowserTests(unittest.TestCase):
         self.errors = []
         self.failures = {}
         self.configured = True
+        self.landing = "community.html"
+        self.dashboard = DASHBOARD
         self.context = self.browser.new_context(service_workers="block")
         self.addCleanup(self.context.close)
         self.context.route("**/*", self.respond)
@@ -73,12 +98,15 @@ class BrowserTests(unittest.TestCase):
             result = {"AuthenticationResult": {"IdToken": "fixture"}} if operation == "InitiateAuth" else {}
             return route.fulfill(headers=headers, json=result)
         if url.hostname == "alpinealert.test" and path.startswith("/ClientSide/"):
+            if request.url == HTML + "dashboard.html" and self.landing == "dashboard.html":
+                return route.fulfill(body=self.dashboard, content_type="text/html")
             file = (ROOT / path.lstrip("/")).resolve()
             if file.is_relative_to(ROOT / "ClientSide") and file.is_file():
                 if file.name == "uca-config.js":
                     # Never use a developer's local AWS identifiers during the tests.
                     config = file.read_text(encoding="utf-8")
-                    settings = {"clientId": "", "userPoolId": "", "apiBaseUrl": "", "region": "us-east-1"}
+                    settings = {"clientId": "", "userPoolId": "", "apiBaseUrl": "", "region": "us-east-1",
+                                "userLandingPage": self.landing}
                     if self.configured:
                         settings.update(clientId="fixture", userPoolId="fixture", apiBaseUrl="/api")
                     config += "\nObject.assign(AlpineConfig, " + json.dumps(settings) + ");"
@@ -102,6 +130,9 @@ class BrowserTests(unittest.TestCase):
         route.abort()
 
     def api(self, method, endpoint, body):
+        if endpoint == "/dashboard" and method == "GET" and self.landing == "dashboard.html":
+            return dict(favorite_count=3, upcoming_trip_count=0, unread_notification_count=1,
+                        recommendations=[], weather_warning=None, forecast_days=[])
         if endpoint == "/users/me":
             return self.actor
         if endpoint == "/resorts":
@@ -253,6 +284,73 @@ class BrowserTests(unittest.TestCase):
         self.sign_in()
         expect(self.find("#message")).to_contain_text("AWS is not configured")
         self.assertEqual(self.calls, [])
+
+    def test_dashboard_handoff_and_admin_precedence(self):
+        # INT-01 / F-1.4, F-1.6, F-1.7
+        self.landing = "dashboard.html"
+        self.sign_in()
+        expect(self.find("#count")).to_have_text("3")
+        self.assertEqual(self.calls, ["InitiateAuth", ("GET", "/users/me", {}),
+                                      ("GET", "/users/me", {}), ("GET", "/dashboard", {})])
+        self.find("a[href='community.html']").click()
+        expect(self.find("#reports article")).to_have_count(2)
+        self.find("a[href='dashboard.html']").click()
+        expect(self.find("#count")).to_have_text("3")
+        self.assertEqual(self.calls.count("InitiateAuth"), 1)
+        self.find("#logout").click()
+        self.page.wait_for_url("**/home.html")
+        self.assertIsNone(self.page.evaluate("k=>sessionStorage.getItem(k)", TOKEN))
+        self.sign_in(admin=True)
+        expect(self.find("#stats article")).to_have_count(6)
+        self.assertEqual(self.calls.count(("GET", "/dashboard", {})), 2)
+
+    def test_dashboard_guest_and_missing_account_controls(self):
+        # F-1.7. The module's alert may be inside hidden content.
+        self.landing = "dashboard.html"
+        self.visit("dashboard")
+        expect(self.page.get_by_role("link", name="Go to login")).to_be_visible()
+        expect(self.find("#protected-content")).to_be_hidden()
+        self.assertIsNone(self.page.evaluate("window.alpineReady"))
+        self.page.evaluate("k=>sessionStorage.setItem(k,'fixture')", TOKEN)
+        self.dashboard = DASHBOARD.replace('id="logout"', 'id="missing"')
+        self.visit("dashboard")
+        expect(self.find("[role=alert]")).to_contain_text("missing required account controls")
+        self.assertIsNone(self.page.evaluate("window.alpineReady"))
+        expect(self.find("#protected-content")).to_be_hidden()
+        self.assertEqual(self.calls, [])
+
+    def test_dashboard_expiry_without_body_marker(self):
+        self.landing = "dashboard.html"
+        self.failures["/dashboard"] = 401
+        self.sign_in()
+        self.page.wait_for_url("**/login.html?expired=1")
+        expect(self.find("#message")).to_contain_text("expired")
+        self.assertIsNone(self.page.evaluate("k=>sessionStorage.getItem(k)", TOKEN))
+
+    def test_account_blocked_during_session(self):
+        # INT-02 / F-1.7, F-1.21. A rejected account check ends the current session.
+        self.sign_in()
+        expect(self.find("#reports article")).to_have_count(2)
+        expect(self.find("a[href='dashboard.html']")).to_have_count(0)
+        self.calls.clear()
+        self.failures.update({"/reports": 403, "/users/me": 403})
+        self.find("#refresh").click()
+        self.page.wait_for_url("**/login.html?inactive=1")
+        expect(self.find("#message")).to_contain_text("access was denied")
+        self.assertEqual(self.calls, [("GET", "/reports", {}), ("GET", "/users/me", {})])
+        self.assertIsNone(self.page.evaluate("k=>sessionStorage.getItem(k)", TOKEN))
+
+    def test_denied_action_keeps_an_active_session(self):
+        self.sign_in()
+        expect(self.find("#reports article")).to_have_count(2)
+        path = "/reports/demo-report-01"
+        self.calls.clear()
+        self.failures[path] = 403
+        self.page.get_by_role("button", name="Delete", exact=True).click()
+        expect(self.find("#message")).to_contain_text("declined")
+        self.assertEqual(self.calls, [("DELETE", path, {}), ("GET", "/users/me", {})])
+        self.assertEqual(self.page.evaluate("k=>sessionStorage.getItem(k)", TOKEN), "fixture")
+        expect(self.find("#protected-content")).to_be_visible()
 
     def test_community_filters_and_actions(self):
         # F-1.8, F-1.9, F-1.12–F-1.14

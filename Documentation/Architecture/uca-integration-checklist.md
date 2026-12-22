@@ -6,12 +6,25 @@ Run the commands in [UCA deployment and testing](UCA-deployment.md#test) from th
 
 | Check | Local result |
 |---|---|
-| Python unit tests | 24 UCA tests and 9 shared contract tests passed |
-| Browser scenarios | 10 tests passed with mocked HTTP responses |
+| Python unit tests | 24 UCA tests, 9 shared contract tests and 5 handoff tests passed |
+| Browser scenarios | 15 tests passed with mocked HTTP responses |
 | Layout and local navigation | All 8 screens at widths 320, 390, 768, 1200 and 1440 px passed page width and link checks with long test data |
 | JavaScript parsing | All 8 files in ClientSide/JS passed node --check |
 
 The browser suite checks registration and verification, reset, login, expiry, access restrictions, logout and Back, resort filtering, sorting, report creation, upload requests, editing, voting, flagging, deletion, report moderation and account access changes. The tests use a synthetic file for upload and do not verify delivery by S3. The width checks simulate viewports in Chromium with fallback fonts. Real devices and live cloud services remain separate checks.
+
+## Cross-module checks before integration
+
+The browser tests use a small protected page fixture. Separately, a local overlay of the dashboard HTML and JS from the resorts branch at `5bc9ff9` exercised sign-in, dashboard data, a round trip through Community, guest access, sign-out, admin precedence and session expiry. The HTTP responses were simulated. No dashboard source was added to this branch.
+
+| Shared scenario | Covered locally | Still needed with the team |
+|---|---|---|
+| INT-01: sign-in | Both API call styles use one browser token. An unsuccessful account check stops dashboard requests. | Merge the dashboard and implement its service before switching the landing page. |
+| INT-02: blocking | A 403 on a protected action rechecks the account. Account denial ends the session, while a denied action alone keeps the active session. | Test a block from a second browser against each live module. |
+| INT-03 / INT-04: resort reports | Catalog IDs, multi-page resort index reads, stale entries and queue limits are covered. | Confirm the recommendations service uses the eligible queue records. |
+| INT-05: profile | Login preserves edited name, preferences and presence fields in the shared profile. | Repeat after a real profile edit in the trips/profile module. |
+
+Keep `userLandingPage` set to `community.html` in this branch. After the integrated site has a working `dashboard.html`, all linked screens and `GET /dashboard`, set it to `dashboard.html` in `uca-config.js` and verify navigation in both directions. Administrators still land on Admin Dashboard.
 
 ## Design review and team handoff
 

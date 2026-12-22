@@ -75,8 +75,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // F-1.4, F-1.7. Only keep the token if the account check succeeds.
-    if (byId("login-form") && new URLSearchParams(location.search).has("expired")) {
-        message("Your session expired. Sign in again.");
+    if (byId("login-form")) {
+        const query = new URLSearchParams(location.search);
+        if (query.has("expired")) message("Your session expired. Sign in again.");
+        else if (query.has("inactive")) message("Account access was denied. Contact the administrator.");
     }
     bindForm("login-form", async () => {
         signOut();
@@ -88,7 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
         saveToken(result.AuthenticationResult.IdToken);
         try {
             const me = await api("/users/me");
-            if (me.status !== "active") throw new Error("This account is not active.");
             location.replace(me.role === "admin" ? "admin-dashboard.html" : AlpineConfig.userLandingPage);
         } catch (error) {
             signOut();

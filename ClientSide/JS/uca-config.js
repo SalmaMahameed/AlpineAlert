@@ -4,7 +4,7 @@ window.AlpineConfig = {
     userPoolId: "",
     clientId: "",
     apiBaseUrl: "",
-    // Keep Community until Roi adds dashboard.html. Then set "dashboard.html".
+    // Set "dashboard.html" only after the page and GET /dashboard are integrated.
     userLandingPage: "community.html"
 };
 

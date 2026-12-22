@@ -23,4 +23,23 @@ Report responses expose photo_url rather than photo_key. Signed URLs expire afte
 
 Registration, confirmation, resend, sign-in and password reset call Cognito directly using the public app client without a secret. No AWS access keys are used by browser code. ID tokens are kept in sessionStorage; sign-out clears the local token, not already-issued JWTs on other devices. Re-authenticate after expiry.
 
-See Documentation/Integration/Shared-Contract.md and Documentation/API/AlpineAlert.openapi.json. The browser redirects a normal user to Community until Roi ships dashboard.html. GET /resorts and GET /resorts/{resort_id} return the shared catalog.
+See Documentation/Integration/Shared-Contract.md and Documentation/API/AlpineAlert.openapi.json. The browser redirects a normal user to Community until the dashboard page and data service are integrated. GET /resorts and GET /resorts/{resort_id} return the shared catalog.
+
+### Browser integration
+
+Use the same script order and protected page elements as community.html. Keep page-specific work behind the account check. The dashboard's options-style helper delegates to the same client as `AlpineAlert.api(path, method, body)`. Pass a JSON object for the optional body. The client attaches the ID token and serializes the object once.
+
+```js
+window.alpineReady.then(async user => {
+    if (!user) return;
+    try {
+        const {items} = await AlpineAlert.request("/reports", {method: "GET"});
+        // Render the reports for the verified user.
+        AlpineAlert.message(items.length + " reports loaded.", "success");
+    } catch (error) {
+        AlpineAlert.message(error.message);
+    }
+});
+```
+
+On a protected page, a 401 clears the session and returns to sign-in. A 403 for an action triggers a single GET /users/me recheck. A rejected account check (403) or an inactive account ends the session. An active account keeps the original action error and can continue. The client does not retry the failed action. A blocked user must sign in again after being unblocked if the client has cleared the session.

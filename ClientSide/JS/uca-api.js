@@ -15,6 +15,13 @@
     function token() { return sessionStorage.getItem(key); }
     function saveToken(value) { sessionStorage.setItem(key, value); }
     function signOut() { sessionStorage.removeItem(key); }
+    function endSession(reason) {
+        signOut();
+        if (document.body.dataset.protected !== "true") return;
+        const content = byId("protected-content");
+        if (content) content.hidden = true;
+        location.replace("login.html?" + reason + "=1");
+    }
     function assertConfig() {
         if (!config.clientId || !config.userPoolId || !config.apiBaseUrl)
             throw new Error("AWS is not configured yet. Set the public stack outputs in uca-config.js.");
@@ -39,10 +46,16 @@
             ...(body === undefined ? {} : {body: JSON.stringify(body)})
         });
         const data = await response.json().catch(() => ({}));
-        // F-1.7. An expired session must not leave an interactive protected page.
-        if (response.status === 401 && token() === idToken) {
-            signOut();
-            if (document.body.dataset.protected === "true") location.replace("login.html?expired=1");
+        // F-1.7, F-1.21. A denied action need not mean the account is blocked.
+        if (token() !== idToken) throw new Error("Your session changed. Sign in again.");
+        if (response.status === 401) {
+            endSession("expired");
+        } else if (response.status === 403) {
+            if (path === "/users/me") endSession("inactive");
+            else if (document.body.dataset.protected === "true") await api("/users/me");
+        } else if (response.ok && path === "/users/me" && method === "GET" && data.status !== "active") {
+            endSession("inactive");
+            throw new Error("This account is not active.");
         }
         if (!response.ok) {
             const error = new Error(data.message || "Request failed (" + response.status + ").");
@@ -50,6 +63,13 @@
             throw error;
         }
         return data;
+    }
+    // F-1.4, F-1.7. The dashboard uses an options object and the same ID token.
+    async function request(path, {method = "GET", body} = {}) {
+        if (window.alpineReady && !(await window.alpineReady)) {
+            throw new Error("Sign in to access this page.");
+        }
+        return api(path, method, body);
     }
     function bindForm(id, handler) {
         const form = byId(id);
@@ -86,6 +106,6 @@
         });
         return b;
     }
-    window.AlpineAlert = {byId, message, token, saveToken, signOut, cognito, api, bindForm, node, action};
+    window.AlpineAlert = {byId, message, token, saveToken, signOut, cognito, api, request, bindForm, node, action};
     window.UCA = window.AlpineAlert; // same session for all modules
 })();
