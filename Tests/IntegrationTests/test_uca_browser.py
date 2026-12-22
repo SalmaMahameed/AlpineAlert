@@ -452,6 +452,71 @@ class BrowserTests(unittest.TestCase):
         self.find("#status-filter").select_option("removed")
         expect(self.find("#admin-reports")).to_contain_text(self.reports[0]["title"])
 
+    def test_admin_review_shows_author_and_reported_queue(self):
+        # F-1.23. Zero minutes is a valid measurement, unlike a missing queue.
+        self.reports[0].update(category="crowd", queue_minutes=0)
+        self.reports[1].pop("queue_minutes")
+        self.sign_in(admin=True)
+        self.find("a[href$='?status=flagged']").click()
+        row = self.find("#admin-reports tr").first
+        expect(row).to_contain_text(self.reports[0]["author_name"])
+        expect(row).to_contain_text("Reported queue: 0 min")
+        self.find("#status-filter").select_option("all")
+        expect(self.find("#admin-reports tr").nth(1)).not_to_contain_text("Reported queue:")
+
+    def test_community_recovers_after_failed_refresh(self):
+        # F-1.8, F-1.9. Keep a failed request distinct from a valid, empty result.
+        self.sign_in()
+        expect(self.find("#reports article")).to_have_count(2)
+        self.find("#resort-filter").fill("Resort B")
+        self.failures["/reports"] = 503
+        self.find("#refresh").click()
+        expect(self.find("#message")).to_contain_text("refreshing")
+        expect(self.find("#resort-filter")).to_be_disabled()
+        expect(self.find("#sort-reports")).to_be_disabled()
+        expect(self.find("#reports")).not_to_contain_text("No reports")
+        self.failures.clear()
+        self.find("#refresh").click()
+        expect(self.find("#resort-filter")).to_be_enabled()
+        expect(self.find("#sort-reports")).to_be_enabled()
+        expect(self.find("#reports article")).to_have_count(1)
+        expect(self.find("#reports")).to_contain_text(self.reports[1]["title"])
+        expect(self.find("#message")).to_be_hidden()
+
+    def test_admin_directories_retry_failed_loads(self):
+        # F-1.19, F-1.23. Retry only the read, never the previous write.
+        self.sign_in(admin=True)
+        expect(self.find("#stats article")).to_have_count(6)
+        for kind, control in [("users", "#user-filter"), ("reports", "#status-filter")]:
+            with self.subTest(directory=kind):
+                self.failures["/admin/" + kind] = 503
+                self.visit("manage-" + kind)
+                table = self.find("#admin-" + kind)
+                expect(table).to_contain_text("unavailable")
+                expect(self.find(control)).to_be_disabled()
+                if kind == "reports":
+                    expect(self.find("#resort-filter")).to_be_disabled()
+                self.failures.clear()
+                table.get_by_role("button", name="Try again").click()
+                expect(self.find(control)).to_be_enabled()
+                expect(table.locator("td[data-label]").first).to_be_visible()
+                expect(self.find("#message")).to_be_hidden()
+                self.assertEqual(self.calls[-1], ("GET", "/admin/" + kind, {}))
+
+    def test_retry_preserves_filter_without_repeating_user_change(self):
+        # F-1.20, F-1.21. A successful block can be followed by a failed list refresh.
+        self.sign_in(admin=True)
+        self.find("#protected-content a[href='manage-users.html']").click()
+        self.find("#user-filter").fill("SKIER-A")
+        self.failures["/admin/users"] = 503
+        self.page.get_by_role("button", name="Block", exact=True).click()
+        expect(self.find("#admin-users")).to_contain_text("unavailable")
+        self.failures.clear()
+        self.page.get_by_role("button", name="Try again").click()
+        expect(self.find("#user-filter")).to_have_value("SKIER-A")
+        expect(self.find("#admin-users .uca-status")).to_have_text("Blocked")
+        self.assertEqual(self.calls.count(("PATCH", "/admin/users/demo-user-01", {"status": "blocked"})), 1)
+
     def test_user_management(self):
         # F-1.19–F-1.22
         self.sign_in(admin=True)

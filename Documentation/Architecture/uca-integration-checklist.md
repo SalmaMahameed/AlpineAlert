@@ -7,11 +7,12 @@ Run the commands in [UCA deployment and testing](UCA-deployment.md#test) from th
 | Check | Local result |
 |---|---|
 | Python unit tests | 24 UCA tests, 9 shared contract tests and 5 handoff tests passed |
-| Browser scenarios | 15 tests passed with mocked HTTP responses |
+| Browser scenarios | 19 tests passed with mocked HTTP responses |
 | Layout and local navigation | All 8 screens at widths 320, 390, 768, 1200 and 1440 px passed page width and link checks with long test data |
+| Additional layout review | 56 views across 8 screens at 390, 720, 721, 768, 1050, 1051 and 1280 px passed width, label and image checks |
 | JavaScript parsing | All 8 files in ClientSide/JS passed node --check |
 
-The browser suite checks registration and verification, reset, login, expiry, access restrictions, logout and Back, resort filtering, sorting, report creation, upload requests, editing, voting, flagging, deletion, report moderation and account access changes. The tests use a synthetic file for upload and do not verify delivery by S3. The width checks simulate viewports in Chromium with fallback fonts. Real devices and live cloud services remain separate checks.
+The browser suite checks registration and verification, reset, login, expiry, access restrictions, logout and Back, resort filtering, sorting, report creation, upload requests, editing, voting, flagging, deletion, report moderation and account access changes. The tests include failed list reads, retried reads without duplicate writes, and report details including zero queue minutes. The tests use a synthetic file for upload and do not verify delivery by S3. The width checks simulate viewports in Chromium with fallback fonts. Real devices and live cloud services remain separate checks.
 
 ## Cross-module checks before integration
 
@@ -36,10 +37,10 @@ The [Figma reference](https://www.figma.com/design/yTlFFpyk2MopJDBVo0M1lZ) provi
 | Login and Register | Separate verification and recovery steps. Administrator access follows the verified account role. Regular users land on Community until the Dashboard is integrated. |
 | Community and Create Report | Filter by name or ID and sort by date or helpful votes. The form accepts a catalog resort ID, optional queue minutes for crowds and an optional photo. The server assigns the timestamp. |
 | Admin Dashboard | Six counters match GET /admin/stats. Recent flagged reports open the filtered moderation list. |
-| Manage Reports | Filter by resort and status. Expired is derived from published reports. Actions remove a report or dismiss its flags. The API has no approval or archive action. |
+| Manage Reports | Filter by resort and status. Review author, category and reported queue time before acting. Expired is derived from published reports. Actions remove a report or dismiss its flags. The API has no approval or archive action. |
 | Manage Users | Search by name or email. Block and unblock ordinary users after confirmation. Role editing is outside F-1.19 to F-1.22. |
 
-Screen structure was available for all eight designs. Visual references were available for Home, Community, Manage Reports and Manage Users. Compare the remaining four rendered screens directly with their Figma frames when available. Confirm cross-module navigation after integration.
+Screen structure was available for all eight designs. Visual references were available for Home, Community, Manage Reports and Manage Users. Direct comparison to all original Figma frames is pending. Check Login, Register, Create Report and Admin Dashboard first. Confirm cross-module navigation after integration.
 
 ## Live AWS acceptance checklist
 

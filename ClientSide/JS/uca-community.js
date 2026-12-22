@@ -85,11 +85,14 @@ ucaReady.then(user => {
     async function load() {
         const request = ++latestRequest;
         byId("refresh").disabled = true;
+        // F-1.8, F-1.9. Filter only after a successful response, including on retry.
+        filter.disabled = sort.disabled = true;
         list.setAttribute("aria-busy", "true");
         try {
             const result = await api("/reports");
             if (request !== latestRequest) return;
             reports = result.items;
+            filter.disabled = sort.disabled = false;
             const names = [...new Set(reports.map(resortName))].sort();
             byId("resort-options").replaceChildren(...names.map(name => new Option(name, name)));
             render();

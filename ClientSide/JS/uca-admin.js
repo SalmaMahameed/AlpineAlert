@@ -51,6 +51,24 @@ ucaReady.then(user => {
         cell.colSpan = body.closest("table").querySelectorAll("th").length;
         row.append(cell);
         body.replaceChildren(row);
+        return cell;
+    }
+
+    // F-1.19, F-1.23. A failed request is different from a successful, empty list.
+    // Re-read the directory on retry, without repeating a moderation or access change.
+    async function readDirectory(body, controls, endpoint, label, retry) {
+        controls.forEach(control => control.disabled = true);
+        placeholder(body, "Loading " + label.toLowerCase() + "…");
+        try {
+            const result = await api(endpoint);
+            controls.forEach(control => control.disabled = false);
+            return result.items;
+        } catch (error) {
+            message(error.message);
+            const cell = placeholder(body, label + " are unavailable.");
+            cell.append(" ", action("Try again", retry));
+            return null;
+        }
     }
 
     function statusLabel(status) {
@@ -74,8 +92,12 @@ ucaReady.then(user => {
             if (resortFilter.value && r.resort_id !== resortFilter.value) continue;
             const detail = node("div");
             const time = new Date(r.created_at * 1000).toLocaleString();
-            detail.append(node("strong", r.title), node("p", r.description, "uca-report-description"),
-                node("p", time + " · " + r.up_votes + " helpful · " + r.down_votes + " not helpful", "text-muted"));
+            detail.append(node("strong", r.title), node("p", r.author_name + " · " + r.category, "text-muted"),
+                node("p", r.description, "uca-report-description"));
+            if (Number.isInteger(r.queue_minutes)) {
+                detail.append(node("p", "Reported queue: " + r.queue_minutes + " min"));
+            }
+            detail.append(node("p", time + " · " + r.up_votes + " helpful · " + r.down_votes + " not helpful", "text-muted"));
             if (r.photo_url) {
                 const link = node("a", "View photo");
                 link.href = r.photo_url;
@@ -99,14 +121,10 @@ ucaReady.then(user => {
     }
 
     async function loadReports() {
-        try {
-            reports = (await api("/admin/reports")).items;
-        } catch (error) {
-            reports = [];
-            placeholder(reportBody, "Reports are unavailable. Reload to try again.");
-            message(error.message);
-            return;
-        }
+        const items = await readDirectory(reportBody, [statusFilter, resortFilter],
+            "/admin/reports", "Reports", loadReports);
+        if (!items) return;
+        reports = items;
         const selected = resortFilter.value;
         const resorts = new Map(reports.map(r => [r.resort_id, r.resort_name]));
         resortFilter.replaceChildren(new Option("All resorts", ""));
@@ -140,14 +158,10 @@ ucaReady.then(user => {
         if (!userBody.children.length) placeholder(userBody, "No matching users.");
     }
     async function loadUsers() {
-        try {
-            users = (await api("/admin/users")).items;
-            renderUsers();
-        } catch (error) {
-            users = [];
-            placeholder(userBody, "Accounts are unavailable. Reload to try again.");
-            message(error.message);
-        }
+        const items = await readDirectory(userBody, [search], "/admin/users", "Accounts", loadUsers);
+        if (!items) return;
+        users = items;
+        renderUsers();
     }
 
     if (byId("stats")) dashboard().catch(error => {
