@@ -10,6 +10,7 @@
         el.textContent = text;
         el.className = "uca-message " + type;
         el.hidden = !text;
+        if (text && type === "error") el.focus();
     }
     function token() { return sessionStorage.getItem(key); }
     function saveToken(value) { sessionStorage.setItem(key, value); }
@@ -38,7 +39,11 @@
             ...(body === undefined ? {} : {body: JSON.stringify(body)})
         });
         const data = await response.json().catch(() => ({}));
-        if (response.status === 401) signOut();
+        // F-1.7. An expired session must not leave an interactive protected page.
+        if (response.status === 401 && token() === idToken) {
+            signOut();
+            if (document.body.dataset.protected === "true") location.replace("login.html?expired=1");
+        }
         if (!response.ok) {
             const error = new Error(data.message || "Request failed (" + response.status + ").");
             error.status = response.status;
@@ -51,12 +56,17 @@
         if (!form) return;
         form.addEventListener("submit", async event => {
             event.preventDefault();
-            const buttons = [...form.querySelectorAll("button")];
+            if (form.getAttribute("aria-busy") === "true") return;
+            form.setAttribute("aria-busy", "true");
+            const buttons = [...form.querySelectorAll("button:enabled")];
             buttons.forEach(b => b.disabled = true);
             message("");
             try { await handler(); }
             catch (error) { message(error.message); }
-            finally { buttons.forEach(b => b.disabled = false); }
+            finally {
+                form.removeAttribute("aria-busy");
+                buttons.forEach(b => b.disabled = false);
+            }
         });
     }
     function node(tag, text, className) {
@@ -70,6 +80,7 @@
         b.type = "button";
         b.addEventListener("click", async () => {
             b.disabled = true;
+            message("");
             try { await handler(); } catch (error) { message(error.message); }
             finally { b.disabled = false; }
         });

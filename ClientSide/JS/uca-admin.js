@@ -1,50 +1,168 @@
-ucaReady.then(user=>{
-    if(!user)return;
-    const {byId,api,node,action,message}=UCA;
-    function cell(row,value){row.append(node("td",value));}
-    // F-1.18
-    async function dashboard(){
-        const data=await api("/admin/stats");
-        const stats=byId("stats");stats.replaceChildren();
-        for(const [label,key] of [["Registered users","users"],["Blocked users","blocked"],["Published reports","published"],["Flagged reports","flagged"],["Expired reports","expired"],["Removed reports","removed"]]){
-            const card=node("article",null,"card");card.append(node("p",label,"stat-label"),node("p",data[key],"stat-value"));stats.append(card);
+ucaReady.then(user => {
+    if (!user || user.role !== "admin") return;
+    const {byId, api, node, action, message} = UCA;
+
+    // F-1.18. Keep the six counters available if the review list cannot load.
+    async function dashboard() {
+        const stats = byId("stats");
+        const flagged = byId("flagged-reports");
+        const labels = {
+            users: "Registered users", blocked: "Blocked users", published: "Published reports",
+            flagged: "Flagged reports", expired: "Expired reports", removed: "Removed reports"
+        };
+        const data = await api("/admin/stats");
+        stats.replaceChildren();
+        for (const [key, label] of Object.entries(labels)) {
+            const card = node("article", null, "card");
+            card.append(node("p", label, "stat-label"), node("p", data[key], "stat-value"));
+            stats.append(card);
+        }
+        if (!data.flagged) {
+            flagged.textContent = "No reports are waiting for review.";
+            return;
+        }
+        const result = await api("/admin/reports");
+        const recent = result.items.filter(r => r.flags > 0).sort((a, b) => b.created_at - a.created_at).slice(0, 3);
+        flagged.replaceChildren();
+        if (!recent.length) flagged.textContent = "No reports are waiting for review.";
+        for (const report of recent) {
+            const item = node("p");
+            item.append(node("strong", report.title), " · " + report.resort_name);
+            flagged.append(item);
         }
     }
-    let reports=[],users=[];
-    // F-1.23, F-1.24, F-1.25
-    function renderReports(){
-        const body=byId("admin-reports"); body.replaceChildren();
-        const filter=byId("status-filter").value;
-        for(const r of reports.filter(r=>filter==="all"||(filter==="flagged"?r.flags>0:r.status===filter))){
-            const row=node("tr"); const report=node("td");report.append(node("strong",r.title),node("p",r.description,"uca-report-description"));
-            if(r.photo_url){const a=node("a","View photo");a.href=r.photo_url;a.target="_blank";a.rel="noopener noreferrer";report.append(a);}
-            row.append(report);cell(row,r.resort_name || r.resort_id || r.resort);cell(row,r.status+(r.expired?" (expired)":""));cell(row,r.flags);
-            const td=node("td",null,"uca-table-actions");
-            const path="/admin/reports/"+encodeURIComponent(r.report_id);
-            if(r.status==="published")td.append(action("Remove",async()=>{if(confirm("Remove this report?")){await api(path,"PATCH",{action:"remove"});await loadReports();}},"btn--danger"));
-            if(r.flags>0)td.append(action("Dismiss flags",async()=>{await api(path,"PATCH",{action:"dismiss_flags"});await loadReports();}));
-            row.append(td);body.append(row);
-        }
-        if(!body.children.length){const row=node("tr");const td=node("td","No matching reports.");td.colSpan=5;row.append(td);body.append(row);}
+
+    // Get visible mobile labels from the same headings as the desktop table.
+    function rowFor(body, values) {
+        const headings = body.closest("table").querySelectorAll("th");
+        const row = node("tr");
+        values.forEach((value, index) => {
+            const cell = node("td");
+            cell.dataset.label = headings[index].textContent;
+            cell.append(value);
+            row.append(cell);
+        });
+        body.append(row);
     }
-    async function loadReports(){reports=(await api("/admin/reports")).items;renderReports();}
-    // F-1.19–F-1.22
-    function renderUsers(){
-        const body=byId("admin-users");body.replaceChildren();
-        const filter=byId("user-filter").value.trim().toLowerCase();
-        for(const u of users.filter(u=>(u.name+" "+u.email).toLowerCase().includes(filter))){
-            const row=node("tr");cell(row,u.name);cell(row,u.email);cell(row,u.role);cell(row,u.status);
-            const td=node("td");
-            if(u.role!=="admin"&&u.user_id!==user.user_id){
-                const blocked=u.status==="blocked";
-                td.append(action(blocked?"Unblock":"Block",async()=>{if(confirm((blocked?"Unblock ":"Block ")+u.email+"?")){await api("/admin/users/"+encodeURIComponent(u.user_id),"PATCH",{status:blocked?"active":"blocked"});await loadUsers();}},blocked?"btn--outline":"btn--danger"));
-            }else td.textContent="Protected";
-            row.append(td);body.append(row);
-        }
-        if(!body.children.length){const row=node("tr");const td=node("td","No matching users.");td.colSpan=5;row.append(td);body.append(row);}
+
+    function placeholder(body, text) {
+        const row = node("tr");
+        const cell = node("td", text);
+        cell.colSpan = body.closest("table").querySelectorAll("th").length;
+        row.append(cell);
+        body.replaceChildren(row);
     }
-    async function loadUsers(){users=(await api("/admin/users")).items;renderUsers();}
-    if(byId("stats"))dashboard().catch(e=>message(e.message));
-    if(byId("admin-reports")){byId("status-filter").addEventListener("change",renderReports);loadReports().catch(e=>message(e.message));}
-    if(byId("admin-users")){byId("user-filter").addEventListener("input",renderUsers);loadUsers().catch(e=>message(e.message));}
+
+    function statusLabel(status) {
+        const label = node("span", status[0].toUpperCase() + status.slice(1), "uca-status");
+        label.dataset.status = status;
+        return label;
+    }
+
+    // F-1.23–F-1.25. Expired is a display state, never a new API status.
+    const reportBody = byId("admin-reports");
+    const statusFilter = byId("status-filter");
+    const resortFilter = byId("resort-filter");
+    let reports = [];
+    function renderReports() {
+        reportBody.replaceChildren();
+        for (const r of reports) {
+            const displayed = r.status === "published" && r.expired ? "expired" : r.status;
+            const status = statusFilter.value;
+            const matches = status === "all" || displayed === status || (status === "flagged" && r.flags > 0);
+            if (!matches) continue;
+            if (resortFilter.value && r.resort_id !== resortFilter.value) continue;
+            const detail = node("div");
+            const time = new Date(r.created_at * 1000).toLocaleString();
+            detail.append(node("strong", r.title), node("p", r.description, "uca-report-description"),
+                node("p", time + " · " + r.up_votes + " helpful · " + r.down_votes + " not helpful", "text-muted"));
+            if (r.photo_url) {
+                const link = node("a", "View photo");
+                link.href = r.photo_url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                detail.append(link);
+            }
+            const controls = node("div", null, "uca-table-actions");
+            async function moderate(operation) {
+                await api("/admin/reports/" + encodeURIComponent(r.report_id), "PATCH", {action: operation});
+                await loadReports();
+            }
+            if (r.status === "published") controls.append(action("Remove", async () => {
+                if (confirm("Remove this report from the community?")) await moderate("remove");
+            }, "btn--danger"));
+            if (r.flags > 0) controls.append(action("Dismiss flags", () => moderate("dismiss_flags")));
+            if (!controls.childElementCount) controls.textContent = "No actions";
+            rowFor(reportBody, [detail, r.resort_name, statusLabel(displayed), r.flags, controls]);
+        }
+        if (!reportBody.children.length) placeholder(reportBody, "No matching reports.");
+    }
+
+    async function loadReports() {
+        try {
+            reports = (await api("/admin/reports")).items;
+        } catch (error) {
+            reports = [];
+            placeholder(reportBody, "Reports are unavailable. Reload to try again.");
+            message(error.message);
+            return;
+        }
+        const selected = resortFilter.value;
+        const resorts = new Map(reports.map(r => [r.resort_id, r.resort_name]));
+        resortFilter.replaceChildren(new Option("All resorts", ""));
+        for (const [id, name] of resorts) resortFilter.add(new Option(name, id));
+        if (resorts.has(selected)) resortFilter.value = selected;
+        renderReports();
+    }
+
+    // F-1.19–F-1.22. The only editable account field here is access status.
+    const userBody = byId("admin-users");
+    const search = byId("user-filter");
+    let users = [];
+    function renderUsers() {
+        const term = search.value.trim().toLowerCase();
+        userBody.replaceChildren();
+        for (const account of users) {
+            if (!(account.name + " " + account.email).toLowerCase().includes(term)) continue;
+            let control = "Protected";
+            if (account.role === "user" && account.user_id !== user.user_id) {
+                const blocked = account.status === "blocked";
+                const label = blocked ? "Unblock" : "Block";
+                control = action(label, async () => {
+                    if (!confirm(label + " " + account.email + "?")) return;
+                    await api("/admin/users/" + encodeURIComponent(account.user_id), "PATCH",
+                        {status: blocked ? "active" : "blocked"});
+                    await loadUsers();
+                }, blocked ? "btn--outline" : "btn--danger");
+            }
+            rowFor(userBody, [account.name, account.email, account.role, statusLabel(account.status), control]);
+        }
+        if (!userBody.children.length) placeholder(userBody, "No matching users.");
+    }
+    async function loadUsers() {
+        try {
+            users = (await api("/admin/users")).items;
+            renderUsers();
+        } catch (error) {
+            users = [];
+            placeholder(userBody, "Accounts are unavailable. Reload to try again.");
+            message(error.message);
+        }
+    }
+
+    if (byId("stats")) dashboard().catch(error => {
+        if (!byId("stats").children.length) byId("stats").replaceChildren();
+        byId("flagged-reports").textContent = "The review list is unavailable.";
+        message(error.message);
+    });
+    if (reportBody) {
+        if (new URLSearchParams(location.search).get("status") === "flagged") statusFilter.value = "flagged";
+        statusFilter.addEventListener("change", renderReports);
+        resortFilter.addEventListener("change", renderReports);
+        loadReports();
+    }
+    if (userBody) {
+        search.addEventListener("input", renderUsers);
+        loadUsers();
+    }
 });

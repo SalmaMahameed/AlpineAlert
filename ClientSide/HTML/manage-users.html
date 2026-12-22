@@ -17,9 +17,73 @@
     <script defer src="../JS/uca-admin.js"></script>
 </head>
 <body data-protected="true">
-<div class="app-shell">
-<aside class="sidebar" id="app-sidebar"><a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a><p class="sidebar-label">Community</p><nav aria-label="Workspace"><a href="community.html">Community</a><a href="create-report.html">Create Report</a><a href="home.html">Home</a></nav><div id="admin-nav" hidden><p class="sidebar-label">Administration</p><nav aria-label="Administration"><a href="admin-dashboard.html">Admin Dashboard</a><a href="manage-reports.html">Manage Reports</a><a href="manage-users.html" aria-current="page">Manage Users</a></nav></div></aside>
-<div class="app-main"><header class="app-header"><div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Manage Users</strong></div><div class="actions"><span id="account-name" class="text-muted"></span><button id="logout" type="button" class="btn btn--outline">Sign out</button></div></header>
-<main class="app-content stack" data-admin="true"><div><p class="eyebrow text-muted">AlpineAlert</p><h1>Manage Users</h1><p class="text-muted">Search users and block or restore access.</p></div><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><div id="protected-content" hidden class="stack"><div class="card"><div class="field"><label for="user-filter">Search by name or email</label><input id="user-filter" type="search"></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-users"></tbody></table></div></div></div><p id="auth-loading" class="text-muted">Checking your account…</p></main></div></div>
+    <!-- F-1.19–F-1.22 -->
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a>
+            <div id="admin-nav" hidden>
+                <p class="sidebar-label">Admin workspace</p>
+                <nav aria-label="Administration">
+                    <a href="admin-dashboard.html">Admin Dashboard</a>
+                    <a href="manage-reports.html">Manage Reports</a>
+                    <a href="manage-users.html" aria-current="page">Manage Users</a>
+                </nav>
+            </div>
+            <p class="sidebar-label">Skier workspace</p>
+            <nav aria-label="Workspace">
+                <a href="community.html">Community</a>
+                <a href="create-report.html">Create Report</a>
+                <a href="home.html">Home</a>
+            </nav>
+        </aside>
+        <div class="app-main">
+            <header class="app-header">
+                <div class="actions">
+                    <button class="btn btn--outline menu-toggle" type="button" data-menu-toggle
+                            aria-controls="app-sidebar" aria-expanded="false">Menu</button>
+                    <strong id="page-title">Manage Users</strong>
+                </div>
+                <div class="actions">
+                    <span id="account-name" class="text-muted"></span>
+                    <button id="logout" type="button" class="btn btn--outline" hidden>Sign out</button>
+                </div>
+            </header>
+            <main class="app-content stack" data-admin="true">
+                <div>
+                    <h1>Manage Users</h1>
+                    <p class="text-muted" id="page-intro">Search accounts and manage access to AlpineAlert.</p>
+                </div>
+                <p id="message" class="uca-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
+                <p id="auth-loading" class="text-muted" role="status">Checking your account…</p>
+                <div id="protected-content" hidden class="stack">
+                    <div class="field uca-filters">
+                        <label for="user-filter">Search accounts</label>
+                        <input id="user-filter" type="search" placeholder="Name or email">
+                    </div>
+                    <div class="card uca-directory">
+                        <table class="data-table" aria-label="Users">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Email</th>
+                                    <th scope="col">Role</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users" aria-live="polite">
+                                <tr><td colspan="5">Loading users…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert--warning">
+                        <strong>Access control</strong>
+                        You can block or restore a skier’s access. Administrator accounts and your own account are protected.
+                    </div>
+                    <div><a class="btn btn--outline" href="admin-dashboard.html">Back to dashboard</a></div>
+                </div>
+            </main>
+        </div>
+    </div>
 </body>
 </html>

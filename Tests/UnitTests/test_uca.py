@@ -17,6 +17,7 @@ for key in ("USERS_TABLE", "REPORTS_TABLE", "INTERACTIONS_TABLE", "PHOTOS_BUCKET
 os.environ["ALPINE_RESORTS_TABLE"] = "test-resorts"
 
 from Common import uca_core as core
+from Admin import uca_admin as admin
 from Community import uca_reports as reports
 from Users import uca_users as users
 from botocore.exceptions import ClientError
@@ -120,6 +121,81 @@ class UcaTests(unittest.TestCase):
             with self.assertRaises(core.ApiError) as error:
                 users.set_user_status({"user_id": "admin-1"}, "admin-2", {"status": "blocked"})
         self.assertEqual(error.exception.status, 403)
+
+    # F-1.8, F-1.17, F-1.23
+    def test_feed_and_admin_history_have_different_visibility(self):
+        live = {"report_id": "live", "status": "published", "flags": 2,
+                "expires_at": 125, "created_at": 90}
+        rows = [live, {**live, "report_id": "new", "created_at": 95},
+                {**live, "report_id": "past", "expires_at": 100},
+                {**live, "report_id": "removed", "status": "removed"}]
+        with patch.object(reports, "now", return_value=100), patch.object(reports, "scan_all", return_value=rows):
+            feed = reports.list_reports()
+            history = reports.list_reports(admin=True)
+        self.assertEqual([r["report_id"] for r in feed], ["new", "live"])
+        self.assertTrue(all("flags" not in r for r in feed))
+        self.assertEqual(len(history), 4)
+        self.assertEqual(history[0]["flags"], 2)
+        self.assertTrue(next(r["expired"] for r in history if r["report_id"] == "past"))
+
+    # F-1.11
+    def test_photo_size_boundary(self):
+        key = "reports/a/image.png"
+        with patch.object(reports.s3, "head_object") as metadata:
+            for size in (0, reports.MAX_IMAGE_SIZE + 1):
+                metadata.return_value = {"ContentType": "image/png", "ContentLength": size}
+                with self.assertRaises(core.ApiError):
+                    reports.verified_photo({"user_id": "a"}, key)
+            metadata.return_value = {"ContentType": "image/png", "ContentLength": reports.MAX_IMAGE_SIZE}
+            self.assertEqual(reports.verified_photo({"user_id": "a"}, key), key)
+
+    # F-1.15
+    def test_edit_removes_queue_when_report_type_changes(self):
+        item = {"author_id": "u", "status": "published", "expires_at": core.now() + 3600, "queue_minutes": 12}
+        patch_body = {"title": "Snow", "description": "Fresh", "category": "snow", "resort_id": "demo-a"}
+        with patch.object(reports, "get_report", return_value=item), \
+                patch.object(reports, "get_resort", return_value={"name": "A"}), \
+                patch.object(reports.reports, "update_item", return_value={"Attributes": item}) as update:
+            reports.change_report({"user_id": "u"}, "r", patch_body)
+        args = update.call_args.kwargs
+        self.assertIn("REMOVE #q", args["UpdateExpression"])
+        self.assertEqual(args["ExpressionAttributeNames"]["#q"], "queue_minutes")
+        self.assertNotIn("photo_key", args["ExpressionAttributeNames"].values())
+
+    # F-1.18
+    def test_dashboard_counts_match_report_filters(self):
+        live = {"status": "published", "flags": 0, "expires_at": 200}
+        items = [live, {**live, "flags": 3}, {**live, "expires_at": 100},
+                 {**live, "status": "removed"}, {**live, "status": "deleted"}]
+        with patch.object(admin, "now", return_value=100), patch.object(admin, "scan_all", return_value=items), \
+                patch.object(admin, "list_users", return_value=[{"status": "active"}, {"status": "blocked"}]):
+            self.assertEqual(admin.stats(), {"users": 2, "blocked": 1, "published": 2,
+                                             "expired": 1, "removed": 1, "flagged": 1})
+
+    # F-1.21, F-1.22
+    def test_status_change_rejects_self_and_unknown_user(self):
+        actor = {"user_id": "admin"}
+        with patch.object(users, "cognito_admin_ids", return_value=set()), \
+                patch.object(users, "list_users", return_value=[]), patch.object(users.users, "update_item") as update:
+            for target, code in [("admin", 403), ("unknown", 404)]:
+                with self.assertRaises(core.ApiError) as error:
+                    users.set_user_status(actor, target, {"status": "blocked"})
+                self.assertEqual(error.exception.status, code)
+            update.assert_not_called()
+
+    # F-1.24, F-1.25
+    def test_moderation_limited_to_supported_operations(self):
+        item = {"status": "removed", "expires_at": core.now() + 60}
+        with patch.object(admin, "get_report", return_value=item), patch.object(admin.reports, "update_item") as update:
+            for action, code in [("approve", 400), ("archive", 400), ("remove", 409)]:
+                with self.assertRaises(core.ApiError) as error:
+                    admin.moderate("r", {"action": action})
+                self.assertEqual(error.exception.status, code)
+            update.assert_not_called()
+            update.return_value = {"Attributes": {**item, "flags": 0}}
+            result = admin.moderate("r", {"action": "dismiss_flags"})
+            self.assertEqual(result["status"], "removed")
+            self.assertNotIn("#s", update.call_args.kwargs["UpdateExpression"])
 
 
 if __name__ == "__main__":

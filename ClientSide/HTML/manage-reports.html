@@ -17,9 +17,86 @@
     <script defer src="../JS/uca-admin.js"></script>
 </head>
 <body data-protected="true">
-<div class="app-shell">
-<aside class="sidebar" id="app-sidebar"><a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a><p class="sidebar-label">Community</p><nav aria-label="Workspace"><a href="community.html">Community</a><a href="create-report.html">Create Report</a><a href="home.html">Home</a></nav><div id="admin-nav" hidden><p class="sidebar-label">Administration</p><nav aria-label="Administration"><a href="admin-dashboard.html">Admin Dashboard</a><a href="manage-reports.html" aria-current="page">Manage Reports</a><a href="manage-users.html">Manage Users</a></nav></div></aside>
-<div class="app-main"><header class="app-header"><div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Manage Reports</strong></div><div class="actions"><span id="account-name" class="text-muted"></span><button id="logout" type="button" class="btn btn--outline">Sign out</button></div></header>
-<main class="app-content stack" data-admin="true"><div><p class="eyebrow text-muted">AlpineAlert</p><h1>Manage Reports</h1><p class="text-muted">Review reports and resolve community complaints.</p></div><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><div id="protected-content" hidden class="stack"><div class="card"><div class="field"><label for="status-filter">Filter</label><select id="status-filter"><option value="all">All reports</option><option value="flagged">Flagged reports</option><option value="published">Published</option><option value="removed">Removed</option><option value="deleted">Deleted by author</option></select></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Report</th><th>Resort</th><th>Status</th><th>Pending flags</th><th>Actions</th></tr></thead><tbody id="admin-reports"></tbody></table></div></div></div><p id="auth-loading" class="text-muted">Checking your account…</p></main></div></div>
+    <!-- F-1.23–F-1.25 -->
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a>
+            <div id="admin-nav" hidden>
+                <p class="sidebar-label">Admin workspace</p>
+                <nav aria-label="Administration">
+                    <a href="admin-dashboard.html">Admin Dashboard</a>
+                    <a href="manage-reports.html" aria-current="page">Manage Reports</a>
+                    <a href="manage-users.html">Manage Users</a>
+                </nav>
+            </div>
+            <p class="sidebar-label">Skier workspace</p>
+            <nav aria-label="Workspace">
+                <a href="community.html">Community</a>
+                <a href="create-report.html">Create Report</a>
+                <a href="home.html">Home</a>
+            </nav>
+        </aside>
+        <div class="app-main">
+            <header class="app-header">
+                <div class="actions">
+                    <button class="btn btn--outline menu-toggle" type="button" data-menu-toggle
+                            aria-controls="app-sidebar" aria-expanded="false">Menu</button>
+                    <strong id="page-title">Manage Reports</strong>
+                </div>
+                <div class="actions">
+                    <span id="account-name" class="text-muted"></span>
+                    <button id="logout" type="button" class="btn btn--outline" hidden>Sign out</button>
+                </div>
+            </header>
+            <main class="app-content stack" data-admin="true">
+                <div>
+                    <h1>Manage Reports</h1>
+                    <p class="text-muted" id="page-intro">Review flagged reports, votes and past observations.</p>
+                </div>
+                <p id="message" class="uca-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
+                <p id="auth-loading" class="text-muted" role="status">Checking your account…</p>
+                <div id="protected-content" hidden class="stack">
+                    <div class="grid-2 uca-filters">
+                        <div class="field">
+                            <label for="status-filter">Status</label>
+                            <select id="status-filter">
+                                <option value="all">All reports</option>
+                                <option value="flagged">Flagged</option>
+                                <option value="published">Published</option>
+                                <option value="expired">Expired</option>
+                                <option value="removed">Removed</option>
+                                <option value="deleted">Deleted by author</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="resort-filter">Resort</label>
+                            <select id="resort-filter"><option value="">All resorts</option></select>
+                        </div>
+                    </div>
+                    <div class="card uca-directory">
+                        <table class="data-table" aria-label="Reports">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Report</th>
+                                    <th scope="col">Resort</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Flags</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-reports" aria-live="polite">
+                                <tr><td colspan="5">Loading reports…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert--warning">
+                        <strong>Moderation</strong>
+                        Removing a report hides it from the community. Dismissing flags clears the review count and keeps the current status.
+                    </div>
+                    <div><a class="btn btn--outline" href="admin-dashboard.html">Back to dashboard</a></div>
+                </div>
+            </main>
+        </div>
+    </div>
 </body>
 </html>

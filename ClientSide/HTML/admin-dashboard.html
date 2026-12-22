@@ -17,9 +17,58 @@
     <script defer src="../JS/uca-admin.js"></script>
 </head>
 <body data-protected="true">
-<div class="app-shell">
-<aside class="sidebar" id="app-sidebar"><a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a><p class="sidebar-label">Community</p><nav aria-label="Workspace"><a href="community.html">Community</a><a href="create-report.html">Create Report</a><a href="home.html">Home</a></nav><div id="admin-nav" hidden><p class="sidebar-label">Administration</p><nav aria-label="Administration"><a href="admin-dashboard.html" aria-current="page">Admin Dashboard</a><a href="manage-reports.html">Manage Reports</a><a href="manage-users.html">Manage Users</a></nav></div></aside>
-<div class="app-main"><header class="app-header"><div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Admin Dashboard</strong></div><div class="actions"><span id="account-name" class="text-muted"></span><button id="logout" type="button" class="btn btn--outline">Sign out</button></div></header>
-<main class="app-content stack" data-admin="true"><div><p class="eyebrow text-muted">AlpineAlert</p><h1>Admin Dashboard</h1><p class="text-muted">Monitor users, community activity and flagged reports.</p></div><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><div id="protected-content" hidden class="stack"><section id="stats" class="grid-3" aria-label="System statistics"></section><div class="grid-2"><article class="card"><h2>Manage reports</h2><p>Review flagged content and moderate community reports.</p><a href="manage-reports.html" class="btn">Manage Reports</a></article><article class="card"><h2>Manage users</h2><p>Review accounts and manage application access.</p><a href="manage-users.html" class="btn">Manage Users</a></article></div></div><p id="auth-loading" class="text-muted">Checking your account…</p></main></div></div>
+    <!-- F-1.18 -->
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a>
+            <div id="admin-nav" hidden>
+                <p class="sidebar-label">Admin workspace</p>
+                <nav aria-label="Administration">
+                    <a href="admin-dashboard.html" aria-current="page">Admin Dashboard</a>
+                    <a href="manage-reports.html">Manage Reports</a>
+                    <a href="manage-users.html">Manage Users</a>
+                </nav>
+            </div>
+            <p class="sidebar-label">Skier workspace</p>
+            <nav aria-label="Workspace">
+                <a href="community.html">Community</a>
+                <a href="create-report.html">Create Report</a>
+                <a href="home.html">Home</a>
+            </nav>
+        </aside>
+        <div class="app-main">
+            <header class="app-header">
+                <div class="actions">
+                    <button class="btn btn--outline menu-toggle" type="button" data-menu-toggle
+                            aria-controls="app-sidebar" aria-expanded="false">Menu</button>
+                    <strong id="page-title">Admin Dashboard</strong>
+                </div>
+                <div class="actions">
+                    <span id="account-name" class="text-muted"></span>
+                    <button id="logout" type="button" class="btn btn--outline" hidden>Sign out</button>
+                </div>
+            </header>
+            <main class="app-content stack" data-admin="true">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p class="text-muted" id="page-intro">Review activity, reports and account access.</p>
+                </div>
+                <p id="message" class="uca-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
+                <p id="auth-loading" class="text-muted" role="status">Checking your account…</p>
+                <div id="protected-content" hidden class="stack">
+                    <section id="stats" class="grid-3" aria-label="System statistics" aria-live="polite">Loading statistics…</section>
+                    <div class="card">
+                        <h2>Recent flagged reports</h2>
+                        <div id="flagged-reports" aria-live="polite">Checking flags…</div>
+                        <a href="manage-reports.html?status=flagged">Review flagged reports</a>
+                    </div>
+                    <div class="actions">
+                        <a href="manage-reports.html" class="btn">Manage reports</a>
+                        <a href="manage-users.html" class="btn btn--outline">Manage users</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
 </body>
 </html>

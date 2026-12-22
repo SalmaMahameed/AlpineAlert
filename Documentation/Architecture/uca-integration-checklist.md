@@ -1,4 +1,36 @@
-# UCA end-to-end test checklist (not yet executed)
+# Users, Community & Admin checks
+
+## Offline results on 22 December 2026
+
+Run the commands in [UCA deployment and testing](UCA-deployment.md#test) from the repository root. The browser suite uses a new isolated Chromium context for each test. Test accounts and report changes disappear when the context closes.
+
+| Check | Local result |
+|---|---|
+| Python unit tests | 24 UCA tests and 9 shared contract tests passed |
+| Browser scenarios | 10 tests passed with mocked HTTP responses |
+| Layout and local navigation | All 8 screens at widths 320, 390, 768, 1200 and 1440 px passed page width and link checks with long test data |
+| JavaScript parsing | All 8 files in ClientSide/JS passed node --check |
+
+The browser suite checks registration and verification, reset, login, expiry, access restrictions, logout and Back, resort filtering, sorting, report creation, upload requests, editing, voting, flagging, deletion, report moderation and account access changes. The tests use a synthetic file for upload and do not verify delivery by S3. The width checks simulate viewports in Chromium with fallback fonts. Real devices and live cloud services remain separate checks.
+
+## Design review and team handoff
+
+The [Figma reference](https://www.figma.com/design/yTlFFpyk2MopJDBVo0M1lZ) provides the screen structure. The [feature registry](../UseCases/FeatureRegistry.md) and [shared contract](../Integration/Shared-Contract.md) define the supported actions.
+
+| Screens | Implementation and remaining checks |
+|---|---|
+| Home | Mountain banner, three feature groups and working signup link. Keep How It Works for F-1.1. Add links to other modules only once those pages exist on the integrated branch. |
+| Login and Register | Separate verification and recovery steps. Administrator access follows the verified account role. Regular users land on Community until the Dashboard is integrated. |
+| Community and Create Report | Filter by name or ID and sort by date or helpful votes. The form accepts a catalog resort ID, optional queue minutes for crowds and an optional photo. The server assigns the timestamp. |
+| Admin Dashboard | Six counters match GET /admin/stats. Recent flagged reports open the filtered moderation list. |
+| Manage Reports | Filter by resort and status. Expired is derived from published reports. Actions remove a report or dismiss its flags. The API has no approval or archive action. |
+| Manage Users | Search by name or email. Block and unblock ordinary users after confirmation. Role editing is outside F-1.19 to F-1.22. |
+
+Screen structure was available for all eight designs. Visual references were available for Home, Community, Manage Reports and Manage Users. Compare the remaining four rendered screens directly with their Figma frames when available. Confirm cross-module navigation after integration.
+
+## Live AWS acceptance checklist
+
+The following cases are pending on a deployed stack. Record evidence separately from the local tests.
 
 | Test | Expected outcome |
 |---|---|

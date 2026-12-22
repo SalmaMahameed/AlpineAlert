@@ -1,38 +1,115 @@
 ucaReady.then(user => {
     if (!user) return;
     const {byId, api, node, action, message} = UCA;
+    const list = byId("reports");
+    const filter = byId("resort-filter");
+    const sort = byId("sort-reports");
     let reports = [];
-    // F-1.8, F-1.9, F-1.12, F-1.14, F-1.15, F-1.16
+    const resortName = report => report.resort_name || report.resort_id;
+
+    // F-1.8, F-1.9, F-1.17. Keep the API order intact when changing the view.
     function render() {
-        const filter = byId("resort-filter").value.trim().toLowerCase();
-        const list = byId("reports"); list.replaceChildren();
-        const filtered = reports.filter(r => ((r.resort_name || r.resort_id || r.resort || "") + " " + (r.resort_id || "")).toLowerCase().includes(filter));
-        if (!filtered.length) list.append(node("p","No current reports found.","card"));
-        for (const r of filtered) {
-            const card = node("article", null, "card");
-            card.append(node("h2",r.title), node("p",(r.resort_name || r.resort_id || r.resort)+" · "+r.category+" · "+r.author_name+" · "+new Date(r.created_at*1000).toLocaleString(),"uca-report-meta"),node("p",r.description,"uca-report-description"));
-            if (r.photo_url) {
-                const img = node("img",null,"uca-report-photo"); img.src=r.photo_url; img.alt="User-submitted resort observation"; img.loading="lazy"; card.append(img);
+        const term = filter.value.trim().toLowerCase();
+        const visible = reports.filter(r =>
+            (resortName(r) + " " + r.resort_id).toLowerCase().includes(term));
+        visible.sort((a, b) => {
+            if (sort.value === "oldest") return a.created_at - b.created_at;
+            if (sort.value === "helpful" && a.up_votes !== b.up_votes) return b.up_votes - a.up_votes;
+            return b.created_at - a.created_at;
+        });
+        list.replaceChildren();
+        if (!visible.length) {
+            const empty = node("div", null, "card");
+            empty.append(node("p", term ? "No reports match this resort." : "No current reports yet."));
+            if (term) empty.append(action("Clear filter", () => {
+                filter.value = "";
+                filter.focus();
+                render();
+            }));
+            list.append(empty);
+        }
+        for (const report of visible) list.append(reportCard(report));
+    }
+
+    function reportCard(r) {
+        const card = node("article", null, "card");
+        const time = new Date(r.created_at * 1000).toLocaleString();
+        card.append(node("h2", r.title),
+            node("p", [resortName(r), r.category, r.author_name, time].join(" · "), "uca-report-meta"),
+            node("p", r.description, "uca-report-description"));
+        if (r.photo_url) {
+            const img = node("img", null, "uca-report-photo");
+            img.src = r.photo_url;
+            img.alt = "Photo from " + resortName(r);
+            img.loading = "lazy";
+            card.append(img);
+        }
+        if (Number.isInteger(r.queue_minutes)) card.append(node("p", "Reported queue: " + r.queue_minutes + " min"));
+        // F-1.13. Agreement reflects user votes only.
+        const total = r.up_votes + r.down_votes;
+        const score = total ? Math.round(r.up_votes / total * 100) + "% helpful · " + total + (total === 1 ? " vote" : " votes") : "No votes yet";
+        card.append(node("p", score, "text-muted"));
+        const controls = node("div", null, "actions");
+        const id = encodeURIComponent(r.report_id);
+        const path = "/reports/" + id;
+        if (r.author_id === user.user_id) {
+            // F-1.15, F-1.16
+            const edit = node("a", "Edit", "btn btn--outline");
+            edit.href = "create-report.html?id=" + id;
+            controls.append(edit, action("Delete", async () => {
+                if (!confirm("Delete your report?")) return;
+                await api(path, "DELETE");
+                await load();
+            }, "btn--danger"));
+        } else {
+            // F-1.12, F-1.14. The service enforces ownership and duplicate checks.
+            async function vote(value) {
+                await api(path + "/vote", "POST", {vote: value});
+                await load();
             }
-            if (Number.isInteger(r.queue_minutes)) card.append(node("p","Reported queue: "+r.queue_minutes+" min","text-muted"));
-            // F-1.13 — community agreement, not a safety certification.
-            const total = r.up_votes+r.down_votes;
-            card.append(node("p",total ? "Community agreement: "+Math.round(r.up_votes/total*100)+"% ("+total+" votes)" : "Not yet rated. Always check official resort guidance.","text-muted"));
-            const controls = node("div",null,"actions");
-            const path = "/reports/"+encodeURIComponent(r.report_id);
-            if (r.author_id !== user.user_id) {
-                controls.append(action("Helpful ("+r.up_votes+")",async()=>{await api(path+"/vote","POST",{vote:"up"});await load();}),
-                    action("Not helpful ("+r.down_votes+")",async()=>{await api(path+"/vote","POST",{vote:"down"});await load();}),
-                    action("Flag report",async()=>{if(confirm("Flag this report for administrator review?")){await api(path+"/flag","POST",{});message("Report flagged.","success");await load();}}));
-            } else {
-                const edit = node("a","Edit","btn btn--outline"); edit.href="create-report.html?id="+encodeURIComponent(r.report_id);
-                controls.append(edit,action("Delete",async()=>{if(confirm("Delete your report?")){await api(path,"DELETE");await load();}},"btn--danger"));
+            controls.append(
+                action("Helpful (" + r.up_votes + ")", () => vote("up")),
+                action("Not helpful (" + r.down_votes + ")", () => vote("down")),
+                action("Flag report", async () => {
+                    if (!confirm("Flag this report for administrator review?")) return;
+                    await api(path + "/flag", "POST", {});
+                    message("Report flagged for review.", "success");
+                })
+            );
+        }
+        card.append(controls);
+        return card;
+    }
+
+    let latestRequest = 0;
+    async function load() {
+        const request = ++latestRequest;
+        byId("refresh").disabled = true;
+        list.setAttribute("aria-busy", "true");
+        try {
+            const result = await api("/reports");
+            if (request !== latestRequest) return;
+            reports = result.items;
+            const names = [...new Set(reports.map(resortName))].sort();
+            byId("resort-options").replaceChildren(...names.map(name => new Option(name, name)));
+            render();
+        } catch (error) {
+            if (request !== latestRequest) return;
+            reports = [];
+            list.replaceChildren();
+            message(error.message + " Try refreshing the reports.");
+        } finally {
+            if (request === latestRequest) {
+                byId("refresh").disabled = false;
+                list.removeAttribute("aria-busy");
             }
-            card.append(controls); list.append(card);
         }
     }
-    async function load(){ reports=(await api("/reports")).items; render(); }
-    byId("resort-filter").addEventListener("input",render);
-    byId("refresh").addEventListener("click",()=>load().catch(e=>message(e.message)));
-    load().catch(e=>message(e.message));
+    filter.addEventListener("input", render);
+    sort.addEventListener("change", render);
+    byId("refresh").addEventListener("click", () => {
+        message("");
+        load();
+    });
+    load();
 });

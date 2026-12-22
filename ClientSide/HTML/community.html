@@ -17,9 +17,68 @@
     <script defer src="../JS/uca-community.js"></script>
 </head>
 <body data-protected="true">
-<div class="app-shell">
-<aside class="sidebar" id="app-sidebar"><a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a><p class="sidebar-label">Community</p><nav aria-label="Workspace"><a href="community.html" aria-current="page">Community</a><a href="create-report.html">Create Report</a><a href="home.html">Home</a></nav><div id="admin-nav" hidden><p class="sidebar-label">Administration</p><nav aria-label="Administration"><a href="admin-dashboard.html">Admin Dashboard</a><a href="manage-reports.html">Manage Reports</a><a href="manage-users.html">Manage Users</a></nav></div></aside>
-<div class="app-main"><header class="app-header"><div class="actions"><button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false">Menu</button><strong>Community</strong></div><div class="actions"><span id="account-name" class="text-muted"></span><button id="logout" type="button" class="btn btn--outline">Sign out</button></div></header>
-<main class="app-content stack" data-admin="false"><div><p class="eyebrow text-muted">AlpineAlert</p><h1>Community</h1><p class="text-muted">Real experiences from fellow skiers. Community reports are not official safety advice.</p></div><p id="message" class="uca-message" role="status" aria-live="polite" hidden></p><div id="protected-content" hidden class="stack"><div class="card"><div class="actions"><a class="btn" href="create-report.html">+ Create Report</a><button id="refresh" class="btn btn--outline" type="button">Refresh</button></div><div class="field uca-filter"><label for="resort-filter">Filter by resort</label><input id="resort-filter" placeholder="Enter a resort name or ID"></div></div><div id="reports" class="stack" aria-live="polite"></div></div><p id="auth-loading" class="text-muted">Checking your account…</p></main></div></div>
+    <!-- F-1.8, F-1.9, F-1.12–F-1.17 -->
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="home.html"><img src="../Images/logo-light.svg" alt="AlpineAlert"></a>
+            <div id="admin-nav" hidden>
+                <p class="sidebar-label">Admin workspace</p>
+                <nav aria-label="Administration">
+                    <a href="admin-dashboard.html">Admin Dashboard</a>
+                    <a href="manage-reports.html">Manage Reports</a>
+                    <a href="manage-users.html">Manage Users</a>
+                </nav>
+            </div>
+            <p class="sidebar-label">Skier workspace</p>
+            <nav aria-label="Workspace">
+                <a href="community.html" aria-current="page">Community</a>
+                <a href="create-report.html">Create Report</a>
+                <a href="home.html">Home</a>
+            </nav>
+        </aside>
+        <div class="app-main">
+            <header class="app-header">
+                <div class="actions">
+                    <button class="btn btn--outline menu-toggle" type="button" data-menu-toggle
+                            aria-controls="app-sidebar" aria-expanded="false">Menu</button>
+                    <strong id="page-title">Community</strong>
+                </div>
+                <div class="actions">
+                    <span id="account-name" class="text-muted"></span>
+                    <button id="logout" type="button" class="btn btn--outline" hidden>Sign out</button>
+                </div>
+            </header>
+            <main class="app-content stack" data-admin="false">
+                <div>
+                    <h1>Community</h1>
+                    <p class="text-muted" id="page-intro">Share recent conditions. Always check official resort guidance before skiing.</p>
+                </div>
+                <p id="message" class="uca-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
+                <p id="auth-loading" class="text-muted" role="status">Checking your account…</p>
+                <div id="protected-content" hidden class="stack">
+                    <div class="actions">
+                        <a class="btn" href="create-report.html">Create report</a>
+                        <button id="refresh" class="btn btn--outline" type="button">Refresh</button>
+                    </div>
+                    <div class="grid-2 uca-filters">
+                        <div class="field">
+                            <label for="resort-filter">Resort</label>
+                            <input id="resort-filter" type="search" placeholder="All resorts" list="resort-options">
+                            <datalist id="resort-options"></datalist>
+                        </div>
+                        <div class="field">
+                            <label for="sort-reports">Sort by</label>
+                            <select id="sort-reports">
+                                <option value="recent">Most recent</option>
+                                <option value="helpful">Most helpful votes</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="reports" class="stack" aria-live="polite">Loading reports…</div>
+                </div>
+            </main>
+        </div>
+    </div>
 </body>
 </html>
