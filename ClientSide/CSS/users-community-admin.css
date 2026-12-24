@@ -2,24 +2,81 @@
 [hidden] { display: none !important; }
 .uca-public { min-height: 100vh; display: flex; flex-direction: column; }
 .uca-public main { flex: 1; }
-.uca-public .site-header .container { min-height: 84px; }
-.uca-public .site-nav a { padding-inline: 12px; }
-.uca-public .site-nav .btn { min-width: 120px; }
-.uca-public .site-nav [aria-current="page"]:not(.btn) { color: var(--primary-dark); font-weight: 700; }
+.brand {
+    gap: 6px;
+    color: var(--secondary);
+    font: 600 21px/1.5 var(--font-heading);
+    align-items: center;
+    min-height: 39px;
+}
+.brand img, .sidebar .brand img { width: 42px; height: 34px; }
+.brand:hover { text-decoration: none; }
+.uca-public .site-header { border: 0; }
+.uca-public .site-header .container {
+    width: 100%;
+    padding: 20px;
+    min-height: 84px;
+    justify-content: flex-start;
+    gap: clamp(12px, 2.34vw, 28px);
+}
+.uca-public .site-header .brand { width: 200px; }
+.uca-public .site-nav { gap: inherit; }
+.uca-public .site-nav a { padding-inline: 10px; font-size: .875rem; font-weight: 400; }
+.uca-public .site-nav a:not(.btn) { width: clamp(90px, 12.5vw, 150px); padding-block: 10px; }
+.uca-public .site-nav .btn { min-width: 140px; line-height: 22px; }
+.uca-public .site-nav [aria-current="page"]:not(.btn) { color: var(--primary-dark); font-weight: 600; }
+.uca-public .section, .uca-start { max-width: 1136px; }
 .uca-public .section { padding-block: 32px; }
 .uca-public .site-footer { padding-block: 18px; }
-.uca-hero { background: var(--secondary); color: white; padding: 32px 0; }
-.uca-hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); margin-bottom: 12px; }
-.uca-hero .eyebrow { color: var(--accent); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.uca-hero { background: var(--secondary); color: white; }
+.uca-hero .container {
+    display: grid;
+    gap: 18px;
+    max-width: 1128px;
+    padding-block: 36px;
+}
+.uca-hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.5; margin: 0; }
+.uca-hero p { color: var(--accent); font-size: 1.25rem; line-height: 1.2; margin: 0; }
+.uca-hero .eyebrow { font-size: .875rem; letter-spacing: normal; text-transform: uppercase; }
+.uca-hero .actions, #features .grid-3 { gap: 16px; }
+.uca-hero .btn { min-width: 160px; font-weight: 400; }
 .uca-hero .btn--outline { background: white; }
 .uca-hero .btn--outline:hover { background: var(--accent); }
-.uca-hero img { display: block; width: 100%; height: clamp(155px, 27vw, 320px); object-fit: cover; object-position: 50% 16%; margin-top: 20px; }
+.uca-hero img { display: block; width: 100%; height: auto; }
 .uca-start { padding-bottom: 40px; }
-.uca-auth { display: grid; grid-template-columns: minmax(0, 520px); place-content: center; }
-.uca-auth-card { padding: clamp(20px, 4vw, 36px); }
-.uca-auth-card h1, .app-content h1 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); margin-bottom: 8px; }
+#features .section-heading { margin-bottom: 16px; }
+#features h2 { margin: 0; font-size: 1.5625rem; line-height: 1.5; }
+#features .card { padding: 20px; box-shadow: none; }
+#features h3 { font-size: 1rem; line-height: 1.5; margin-bottom: 12px; }
+#features p { font-size: .875rem; line-height: 1.25; }
+
+/* In the 1200px public frames the form uses 480px, the gap 24px, and the art 600px. */
+.uca-public .uca-auth {
+    max-width: 1104px;
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 600px);
+    gap: 24px;
+    justify-content: center;
+    align-items: start;
+    padding-block: 48px;
+}
+.uca-auth-art { width: 100%; height: auto; }
+.uca-auth-card { padding: 32px; box-shadow: none; }
+.uca-auth-card h1 { font-size: clamp(1.75rem, 3vw, 2.125rem); line-height: 1.5; margin-bottom: 20px; }
+.uca-register h1 { font-size: 1.875rem; margin-bottom: 12px; }
 .uca-auth-card form { margin-block: 20px 12px; }
-.uca-auth-card button[type="submit"] { width: 100%; }
+.uca-auth-card .field label { color: var(--text-secondary); font-size: .8125rem; line-height: 16px; font-weight: 400; }
+.uca-auth-card input { line-height: 1.2; font-size: .9375rem; border-color: var(--border-color); }
+.uca-auth-card input::placeholder { color: var(--text-secondary); }
+.uca-auth-card, .uca-auth-card button.uca-link { font-size: .9375rem; }
+.uca-auth-card #auth-intro { line-height: 1.25; }
+.uca-login .field { margin-bottom: 20px; }
+.uca-auth-card button[type="submit"] { width: 100%; font-weight: 500; }
+#destination-note { background: var(--background); }
+@media (max-width: 919px) {
+    .uca-public .uca-auth { grid-template-columns: minmax(0, 480px); padding-block: 32px; }
+    .uca-auth-art { display: none; }
+}
 .uca-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .uca-link { border: 0; background: none; color: var(--primary-dark); text-decoration: underline; padding: 8px 0; min-height: 44px; }
 .uca-hint { margin-top: -8px; color: var(--text-secondary); font-size: .875rem; }
@@ -32,9 +89,19 @@
 .stack, .actions, .actions > *, .field, .field > *, .data-table { min-width: 0; }
 .card, .app-header, .uca-message, .field, .data-table { overflow-wrap: anywhere; }
 .field select { text-overflow: ellipsis; }
-.app-content { padding: clamp(20px, 3vw, 36px); }
+.sidebar { padding: 16px; }
+.sidebar .brand { color: var(--surface); margin-bottom: 0; }
+.sidebar-label { margin: 12px 0 5px; font-size: .75rem; }
+.app-content { padding: clamp(20px, 3vw, 32px); }
+.app-content h1 { font-size: clamp(1.75rem, 3vw, 2rem); line-height: 1.5; margin-bottom: 12px; }
+#stats { gap: 16px; }
+#stats .card { padding: 20px; box-shadow: none; }
+.stat-label { color: var(--text-primary); font: 600 1rem/1.5 var(--font-heading); margin-bottom: 12px; }
+.stat-value { color: var(--primary); font: 600 1.875rem/1.5 var(--font-heading); }
+#page-title { font: 600 1.0625rem/1.5 var(--font-heading); }
+#page-intro { font-size: .9375rem; }
 #page-intro, .uca-filters, .uca-filters .field { margin: 0; }
-.app-header { flex-wrap: wrap; }
+.app-header { flex-wrap: wrap; padding: 9px 20px; }
 .app-header .actions:last-child { margin-left: auto; }
 #account-name { max-width: min(36vw, 320px); }
 #admin-nav { margin-bottom: 24px; }
@@ -74,9 +141,17 @@
 }
 @media (max-width: 720px) {
     .btn.menu-toggle { display: inline-flex; }
-    .uca-public .site-header .container { min-height: 64px; }
+    .uca-public .site-header .container { min-height: 64px; padding: 12px 0; }
     .uca-public .site-nav { gap: 4px; justify-content: space-between; }
     .uca-public .site-nav .btn { min-width: auto; }
+    .uca-public .site-nav a:not(.btn) { width: auto; }
+    .uca-hero .container { gap: 16px; padding-block: 0; }
+    .uca-hero h1 { line-height: 1.2; }
+    .uca-hero p { font-size: 1rem; line-height: 1.5; }
+    .uca-hero .btn { flex: 1 1 130px; min-width: 0; }
+    .uca-hero img { height: clamp(145px, 35vw, 240px); object-fit: cover; }
+    .uca-auth-card input { font-size: 1rem; }
+    .uca-register h1 { font-size: 1.625rem; }
     .uca-hero { padding: 24px 0; }
     .uca-hero .btn, .app-header .btn { padding-inline: 12px; }
     .app-content { padding: 22px 16px; }

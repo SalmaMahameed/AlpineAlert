@@ -49,6 +49,13 @@ ucaReady.then(user => {
         const total = r.up_votes + r.down_votes;
         const score = total ? Math.round(r.up_votes / total * 100) + "% helpful · " + total + (total === 1 ? " vote" : " votes") : "No votes yet";
         card.append(node("p", score, "text-muted"));
+        // F-1.8. Only link a resort once the integrated details page is available.
+        if (r.resort_id && AlpineConfig.enabledPages?.includes("resort-details.html")) {
+            const details = node("a", "View resort details");
+            details.href = "resort-details.html?resort_id=" + encodeURIComponent(r.resort_id);
+            details.setAttribute("aria-label", "View resort details for " + resortName(r));
+            card.append(details);
+        }
         const controls = node("div", null, "actions");
         const id = encodeURIComponent(r.report_id);
         const path = "/reports/" + id;

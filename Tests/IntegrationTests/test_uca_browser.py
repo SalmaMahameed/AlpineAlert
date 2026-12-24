@@ -69,6 +69,7 @@ class BrowserTests(unittest.TestCase):
         self.failures = {}
         self.configured = True
         self.landing = "community.html"
+        self.enabled_pages = []
         self.dashboard = DASHBOARD
         self.context = self.browser.new_context(service_workers="block")
         self.addCleanup(self.context.close)
@@ -100,13 +101,15 @@ class BrowserTests(unittest.TestCase):
         if url.hostname == "alpinealert.test" and path.startswith("/ClientSide/"):
             if request.url == HTML + "dashboard.html" and self.landing == "dashboard.html":
                 return route.fulfill(body=self.dashboard, content_type="text/html")
+            if path.removeprefix("/ClientSide/HTML/") in self.enabled_pages:
+                return route.fulfill(body="<h1>Team page fixture</h1>", content_type="text/html")
             file = (ROOT / path.lstrip("/")).resolve()
             if file.is_relative_to(ROOT / "ClientSide") and file.is_file():
                 if file.name == "uca-config.js":
                     # Never use a developer's local AWS identifiers during the tests.
                     config = file.read_text(encoding="utf-8")
                     settings = {"clientId": "", "userPoolId": "", "apiBaseUrl": "", "region": "us-east-1",
-                                "userLandingPage": self.landing}
+                                "userLandingPage": self.landing, "enabledPages": self.enabled_pages}
                     if self.configured:
                         settings.update(clientId="fixture", userPoolId="fixture", apiBaseUrl="/api")
                     config += "\nObject.assign(AlpineConfig, " + json.dumps(settings) + ");"
@@ -176,9 +179,12 @@ class BrowserTests(unittest.TestCase):
     def visit(self, name, query=""):
         self.page.goto(HTML + name + ".html" + query)
 
-    def sign_in(self, admin=False):
+    def sign_in(self, admin=False, query=""):
         self.actor = self.users[2] if admin else self.users[0]
-        self.visit("login")
+        self.visit("login", query)
+        self.enter_credentials()
+
+    def enter_credentials(self):
         self.find("#email").fill(self.actor["email"])
         self.find("#password").fill("Synthetic!7")
         self.submit("login-form")
@@ -215,10 +221,86 @@ class BrowserTests(unittest.TestCase):
                             self.page.keyboard.press("Escape")
                             expect(self.find("#app-sidebar")).to_be_hidden()
 
+    def test_auth_artwork_and_headers(self):
+        # F-1.1, F-1.2, F-1.4. Verify the two-column public layout and its narrow-screen alternative.
+        self.page.set_viewport_size({"width": 1200, "height": 900})
+        for name in ("home", "login", "register"):
+            self.visit(name)
+            self.assertAlmostEqual(self.find(".site-header").bounding_box()["height"], 84, delta=0.5)
+            if name == "home":
+                continue
+            expect(self.find("#destination-note")).to_be_hidden()
+            expect(self.find('a[href*="admin-dashboard"], [name="role"]')).to_have_count(0)
+            art = self.find("img.uca-auth-art")
+            expect(art).to_be_visible()
+            self.assertGreater(art.evaluate("img => img.naturalWidth"), 0)
+            form = self.find(".uca-auth-card").bounding_box()
+            self.assertEqual(form["width"], 480)
+            self.assertEqual(art.bounding_box()["width"], 600)
+            self.assertEqual(art.bounding_box()["x"], form["x"] + form["width"] + 24)
+            self.page.set_viewport_size({"width": 919, "height": 900})
+            expect(art).to_be_hidden()
+            self.page.set_viewport_size({"width": 920, "height": 900})
+            expect(art).to_be_visible()
+            self.page.set_viewport_size({"width": 1200, "height": 900})
+        self.sign_in()
+        expect(self.find("#reports article")).to_have_count(2)
+        self.assertAlmostEqual(self.find(".app-header").bounding_box()["height"], 64, delta=0.5)
+
+    def test_home_actions_keep_intent_and_explain_fallback(self):
+        # F-1.1, F-1.4. No link to a missing module in an independent checkout.
+        self.visit("home")
+        self.find(".uca-hero").get_by_role("link", name="Explore resorts").click()
+        expect(self.page).to_have_url(HTML + "login.html?next=explore")
+        expect(self.find("#destination-note")).to_contain_text("Community")
+        self.find("main a[href$='register.html?next=explore']").click()
+        expect(self.find("#destination-note")).to_contain_text("Explore resorts")
+        self.find("#login-link a").click()
+        expect(self.page).to_have_url(HTML + "login.html?next=explore")
+        self.enter_credentials()
+        expect(self.find("#reports article")).to_have_count(2)
+        expect(self.find("a[href^='resort-details.html']")).to_have_count(0)
+        expect(self.find("a[href='explore-resorts.html']")).to_have_count(0)
+
+    def test_home_actions_reach_enabled_team_pages(self):
+        self.enabled_pages = ["explore-resorts.html", "trip-planner.html"]
+        self.visit("home")
+        self.find(".uca-hero").get_by_role("link", name="Explore resorts").click()
+        self.enter_credentials()
+        expect(self.page).to_have_url(HTML + "explore-resorts.html")
+        self.visit("home")
+        self.find(".uca-hero").get_by_role("link", name="Plan a trip").click()
+        expect(self.page).to_have_url(HTML + "register.html?next=trip")
+        self.find("#login-link a").click()
+        self.enter_credentials()
+        expect(self.page).to_have_url(HTML + "trip-planner.html")
+
+    def test_home_actions_reject_unknown_targets_and_keep_admin_precedence(self):
+        self.enabled_pages = ["explore-resorts.html"]
+        self.visit("login", "?next=https%3A%2F%2Fexample.invalid")
+        expect(self.find("#destination-note")).to_be_hidden()
+        self.enter_credentials()
+        expect(self.find("#reports article")).to_have_count(2)
+        self.sign_in(admin=True, query="?next=explore")
+        expect(self.find("#stats article")).to_have_count(6)
+
+    def test_integrated_sidebar_and_resort_details(self):
+        # INT-03. Resort identifiers cannot add a second query parameter to the handoff.
+        self.enabled_pages = ["explore-resorts.html", "resort-details.html", "my-profile.html"]
+        self.reports[0]["resort_id"] = "demo&extra=1"
+        self.sign_in()
+        expect(self.find("#reports article")).to_have_count(2)
+        nav = self.find('nav[aria-label="Workspace"] a')
+        self.assertEqual(nav.evaluate_all("links => links.map(a => a.getAttribute('href'))"),
+                         ["explore-resorts.html", "community.html", "create-report.html", "my-profile.html", "home.html"])
+        self.find("#reports article").first.get_by_role("link", name="View resort details").click()
+        expect(self.page).to_have_url(HTML + "resort-details.html?resort_id=demo%26extra%3D1")
+
     def test_signup_verification_and_reset(self):
         # F-1.1–F-1.5
         self.visit("home")
-        self.find(".uca-hero a[href='register.html']").click()
+        self.find(".uca-hero").get_by_role("link", name="Plan a trip").click()
+        expect(self.find("#destination-note")).to_contain_text("Plan a trip")
         self.find("#name").fill("Skier")
         self.find("#email").fill(self.actor["email"])
         self.find("#password").fill("Synthetic!7")
@@ -235,6 +317,7 @@ class BrowserTests(unittest.TestCase):
         self.submit("verify-form")
         expect(self.find("h1")).to_have_text("Email verified")
         self.find("#login-link a").click()
+        expect(self.page).to_have_url(HTML + "login.html?next=trip")
         self.find("#email").fill(self.actor["email"])
         self.find("#show-reset").click()
         self.submit("request-reset")

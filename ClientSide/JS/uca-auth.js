@@ -6,6 +6,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const originalHeading = heading.textContent;
     const originalIntro = intro.textContent;
 
+    // F-1.1, F-1.4. Carry only known Home actions across registration and login.
+    // The query string never supplies a URL or a role.
+    const query = new URLSearchParams(location.search);
+    const next = query.get("next");
+    const destination = next === "explore" ? "explore-resorts.html" :
+        next === "trip" ? "trip-planner.html" : null;
+    const dashboard = AlpineConfig.userLandingPage === "dashboard.html";
+    let landing = dashboard ? "dashboard.html" : "community.html";
+    if (destination) {
+        const note = byId("destination-note");
+        const title = next === "explore" ? "“Explore resorts”" : "“Plan a trip”";
+        if (AlpineConfig.enabledPages?.includes(destination)) {
+            landing = destination;
+            note.textContent = title + " will open after you log in as a skier.";
+        } else {
+            const fallback = dashboard ? "your dashboard" : "Community";
+            note.textContent = title + " is not available yet. Skiers go to " + fallback + " after login.";
+        }
+        note.hidden = false;
+        for (const link of document.querySelectorAll('a[href="login.html"], a[href="register.html"]')) {
+            link.href = link.getAttribute("href") + "?next=" + next;
+        }
+    }
+
     function step(title = originalHeading, description = originalIntro) {
         message("");
         heading.textContent = title;
@@ -76,7 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // F-1.4, F-1.7. Only keep the token if the account check succeeds.
     if (byId("login-form")) {
-        const query = new URLSearchParams(location.search);
         if (query.has("expired")) message("Your session expired. Sign in again.");
         else if (query.has("inactive")) message("Account access was denied. Contact the administrator.");
     }
@@ -90,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
         saveToken(result.AuthenticationResult.IdToken);
         try {
             const me = await api("/users/me");
-            location.replace(me.role === "admin" ? "admin-dashboard.html" : AlpineConfig.userLandingPage);
+            location.replace(me.role === "admin" ? "admin-dashboard.html" : landing);
         } catch (error) {
             signOut();
             throw error;

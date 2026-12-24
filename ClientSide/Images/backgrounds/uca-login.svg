@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="600" height="440" viewBox="0 0 600 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Alpine landscape / existing project SVG" clip-path="url(#clip0_0_11)">
+<path id="Vector" d="M600 0H0V440H600V0Z" fill="url(#paint0_linear_0_11)"/>
+<path id="Vector_2" d="M0 380.769L95 110L160 262.308L265 55L385 330L490 76.1538L600 346.923V440H0V380.769Z" fill="#6D8CA1"/>
+<path id="Vector_3" d="M71 180.231L95 110L130 192.077L95 167.538L87.5 187.846L81 161.615L71 180.231ZM224.5 143.846L265 55L312.5 161.615L273.5 129.462L263.5 154.846L253.5 117.615L224.5 143.846ZM453 171.769L490 76.1538L533 180.231L495 144.692L487 175.154L477 143L453 171.769Z" fill="#F3F9FC"/>
+<path id="Vector_4" d="M0 406.154L120 262.308L195 338.462L350 186.154L460 380.769L540 236.923L600 363.846V440H0V406.154Z" fill="#AFC9D8"/>
+<path id="Vector_5" d="M313 228.462L350 186.154L394 253.846L356 231.846L346.5 252.154L339 225.923L313 228.462ZM515 275L540 236.923L567 291.077L541.5 275.846L531.5 293.615L515 275Z" fill="white"/>
+<path id="Vector_6" d="M0 418.846C96.6667 381.615 191.667 379.359 285 412.077C378.333 444.795 483.333 434.359 600 380.769V440H0V418.846Z" fill="#E8F2F7"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_11" x1="0" y1="0" x2="0" y2="440" gradientUnits="userSpaceOnUse">
+<stop stop-color="#476C85"/>
+<stop offset="1" stop-color="#B7D8E8"/>
+</linearGradient>
+<clipPath id="clip0_0_11">
+<rect width="600" height="440" fill="white"/>
+</clipPath>
+</defs>
+</svg>

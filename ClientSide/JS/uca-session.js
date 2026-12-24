@@ -66,10 +66,30 @@ window.alpineReady = new Promise(resolve => {
             }
             adminNav.hidden = user.role !== "admin";
             const nav = document.querySelector('nav[aria-label="Workspace"]');
-            if (nav && AlpineConfig.userLandingPage === "dashboard.html" && !nav.querySelector('a[href="dashboard.html"]')) {
-                const dashboard = node("a", "Dashboard");
-                dashboard.href = "dashboard.html";
-                nav.prepend(dashboard);
+            if (nav) {
+                // F-1.7. Insert only tested team pages. Keep existing module links and their current-page markers.
+                const community = nav.querySelector(':scope > a[href="community.html"]');
+                const home = nav.querySelector(':scope > a[href="home.html"]');
+                const pages = [
+                    ["dashboard.html", "Overview", community],
+                    ["explore-resorts.html", "Explore resorts", community],
+                    ["resort-comparison.html", "Compare resorts", community],
+                    ["favorites.html", "Favorites", community],
+                    ["recommendations.html", "Recommendations", community],
+                    ["my-trips.html", "My trips", community],
+                    ["notifications.html", "Notifications", home],
+                    ["alert-settings.html", "Alert settings", home],
+                    ["my-profile.html", "My profile", home]
+                ];
+                for (const [file, label, before] of pages) {
+                    const available = file === "dashboard.html" ? AlpineConfig.userLandingPage === file :
+                        AlpineConfig.enabledPages?.includes(file);
+                    if (!available || nav.querySelector('a[href="' + file + '"]')) continue;
+                    const link = node("a", label);
+                    link.href = file;
+                    if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+                    nav.insertBefore(link, before);
+                }
             }
             content.hidden = false;
             resolve(user);

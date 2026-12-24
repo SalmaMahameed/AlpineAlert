@@ -17,7 +17,7 @@
 <body class="uca-public">
     <header class="site-header">
         <div class="container">
-            <a class="brand" href="home.html"><img src="../Images/logo.svg" alt="AlpineAlert"></a>
+            <a class="brand" href="home.html"><img src="../Images/uca-mark.svg" width="42" height="34" alt="">AlpineAlert</a>
             <nav class="site-nav" aria-label="Main navigation">
                 <a href="home.html">Home</a>
                 <a href="login.html" aria-current="page">Log in</a>
@@ -25,10 +25,11 @@
             </nav>
         </div>
     </header>
-    <main class="container section uca-auth">
+    <main class="container section uca-auth uca-login">
         <section class="card uca-auth-card">
             <h1>Welcome back</h1>
             <p id="auth-intro" class="text-muted">Sign in to your AlpineAlert account.</p>
+            <p id="destination-note" class="uca-message" role="status" hidden></p>
             <p id="message" class="uca-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
             <!-- F-1.4 -->
             <div id="sign-in">
@@ -39,12 +40,12 @@
                     </div>
                     <div class="field">
                         <label for="password">Password</label>
-                        <input id="password" name="password" type="password" required autocomplete="current-password">
+                        <input id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
                     </div>
-                    <button class="btn" type="submit">Sign in</button>
+                    <button class="btn" type="submit">Log in</button>
                 </form>
                 <div class="uca-links">
-                    <a href="register.html">Create an account</a>
+                    <a href="register.html">New here? Create an account</a>
                     <button type="button" class="uca-link" id="show-reset">Forgot password?</button>
                 </div>
             </div>
@@ -70,9 +71,10 @@
                     <button class="btn" type="submit">Reset password</button>
                     <button type="button" class="uca-link" id="retry-reset">Request another code</button>
                 </form>
-                <button type="button" class="uca-link" id="cancel-reset">Back to sign in</button>
+                <button type="button" class="uca-link" id="cancel-reset">Back to login</button>
             </section>
         </section>
+        <img class="uca-auth-art" src="../Images/backgrounds/uca-login.svg" width="600" height="440" alt="">
     </main>
     <footer class="site-footer"><div class="container">&copy; 2026 AlpineAlert</div></footer>
 </body>

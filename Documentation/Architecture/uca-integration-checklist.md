@@ -1,13 +1,13 @@
 # Users, Community & Admin checks
 
-## Offline results on 22 December 2026
+## Offline results on 24 December 2026
 
 Run the commands in [UCA deployment and testing](UCA-deployment.md#test) from the repository root. The browser suite uses a new isolated Chromium context for each test. Test accounts and report changes disappear when the context closes.
 
 | Check | Local result |
 |---|---|
 | Python unit tests | 24 UCA tests, 9 shared contract tests and 5 handoff tests passed |
-| Browser scenarios | 19 tests passed with mocked HTTP responses |
+| Browser scenarios | 24 tests passed with mocked HTTP responses |
 | Layout and local navigation | All 8 screens at widths 320, 390, 768, 1200 and 1440 px passed page width and link checks with long test data |
 | Additional layout review | 56 views across 8 screens at 390, 720, 721, 768, 1050, 1051 and 1280 px passed width, label and image checks |
 | JavaScript parsing | All 8 files in ClientSide/JS passed node --check |
@@ -25,7 +25,9 @@ The browser tests use a small protected page fixture. Separately, a local overla
 | INT-03 / INT-04: resort reports | Catalog IDs, multi-page resort index reads, stale entries and queue limits are covered. | Confirm the recommendations service uses the eligible queue records. |
 | INT-05: profile | Login preserves edited name, preferences and presence fields in the shared profile. | Repeat after a real profile edit in the trips/profile module. |
 
-Keep `userLandingPage` set to `community.html` in this branch. After the integrated site has a working `dashboard.html`, all linked screens and `GET /dashboard`, set it to `dashboard.html` in `uca-config.js` and verify navigation in both directions. Administrators still land on Admin Dashboard.
+Keep `userLandingPage` set to `community.html` in this branch. After the integrated site has a working `dashboard.html`, all linked screens and `GET /dashboard`, set it to `dashboard.html` in `uca-config.js` and verify navigation in both directions. Administrators still land on Admin Dashboard. Add each integrated filename to `AlpineConfig.enabledPages` only when the page and its APIs are available. For example, `["explore-resorts.html", "resort-details.html", "trip-planner.html"]` enables the two Home destinations and links from Community reports to the resort details page. The empty list is the default.
+
+Both Home actions preserve the selected journey through the account forms. Only `next=explore` and `next=trip` are recognized. A skier sees a message when their chosen page is unavailable, then continues to the current landing page. The verified role always takes priority.
 
 ## Design review and team handoff
 
@@ -33,14 +35,16 @@ The [Figma reference](https://www.figma.com/design/yTlFFpyk2MopJDBVo0M1lZ) provi
 
 | Screens | Implementation and remaining checks |
 |---|---|
-| Home | Mountain banner, three feature groups and working signup link. Keep How It Works for F-1.1. Add links to other modules only once those pages exist on the integrated branch. |
-| Login and Register | Separate verification and recovery steps. Administrator access follows the verified account role. Regular users land on Community until the Dashboard is integrated. |
+| Home | Mountain banner, three feature cards and How It Works. Explore resorts opens Login and Plan a trip opens Register. |
+| Login and Register | A 480 px form panel and 600 px mountain illustration at 1200 px. Below 920 px the illustration is hidden. Separate email verification, reset request and new password steps. Administrator access follows the verified account role. Regular users land on Community until the Dashboard is integrated. |
 | Community and Create Report | Filter by name or ID and sort by date or helpful votes. The form accepts a catalog resort ID, optional queue minutes for crowds and an optional photo. The server assigns the timestamp. |
 | Admin Dashboard | Six counters match GET /admin/stats. Recent flagged reports open the filtered moderation list. |
 | Manage Reports | Filter by resort and status. Review author, category and reported queue time before acting. Expired is derived from published reports. Actions remove a report or dismiss its flags. The API has no approval or archive action. |
 | Manage Users | Search by name or email. Block and unblock ordinary users after confirmation. Role editing is outside F-1.19 to F-1.22. |
 
-Screen structure was available for all eight designs. Visual references were available for Home, Community, Manage Reports and Manage Users. Direct comparison to all original Figma frames is pending. Check Login, Register, Create Report and Admin Dashboard first. Confirm cross-module navigation after integration.
+Reviewed all eight desktop designs against Chromium and added the three account states to the [Figma flow](https://www.figma.com/design/yTlFFpyk2MopJDBVo0M1lZ?node-id=2-1221). At 1200 px the public header is 84 px tall. Workspace pages use a 64 px header and a 240 px sidebar. The logo and the three landscape illustrations are local SVG assets from the design.
+
+Figma shows the integrated navigation and a prototype-only admin preview. The app displays available links by role, live account information, report details, validation and confirmation controls. Example values, text wrapping, button sizing and fonts can vary. Recheck the navigation and the target-device rendering after team integration.
 
 ## Live AWS acceptance checklist
 

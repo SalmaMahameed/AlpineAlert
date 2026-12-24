@@ -5,7 +5,9 @@ window.AlpineConfig = {
     clientId: "",
     apiBaseUrl: "",
     // Set "dashboard.html" only after the page and GET /dashboard are integrated.
-    userLandingPage: "community.html"
+    userLandingPage: "community.html",
+    // Add only integrated, tested pages, e.g. ["explore-resorts.html", "resort-details.html", "trip-planner.html"].
+    enabledPages: []
 };
 
 window.AlpineUCAConfig = window.AlpineConfig; // compatibility with existing pages
