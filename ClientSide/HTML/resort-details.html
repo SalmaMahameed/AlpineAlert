@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resort Details — AlpineAlert</title>
+  <link rel="stylesheet" href="../CSS/variables.css" />
+  <link rel="stylesheet" href="../CSS/global.css" />
+  <link rel="stylesheet" href="../CSS/layout.css" />
+  <link rel="stylesheet" href="../CSS/components.css" />
+  <link rel="stylesheet" href="../CSS/responsive.css" />
+</head>
+<body>
+  <div id="auth-loading" class="loading-state">
+    <p>Loading resort details...</p>
+  </div>
+
+  <div id="protected-content" hidden>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="dashboard.html" class="brand">
+          <img src="../Images/logo.svg" alt="AlpineAlert" class="brand-logo" />
+          <span>AlpineAlert</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="explore-resorts.html">Explore Resorts</a>
+          <a href="favorites.html">Favorites</a>
+          <a href="recommendations.html">Recommendations</a>
+          <a href="community.html">Community</a>
+          <a href="my-trips.html">My Trips</a>
+          <a href="notifications.html">Notifications</a>
+          <a href="admin-dashboard.html" id="admin-nav" hidden>Admin</a>
+        </nav>
+        <div class="account-controls">
+          <span id="account-name">Account</span>
+          <button id="logout" type="button" class="btn btn-secondary">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" data-admin="false" class="container page-content">
+      <div id="message" class="alert" role="alert" hidden></div>
+
+      <section class="page-header">
+        <div>
+          <h1 id="resort-name">Resort</h1>
+          <p id="resort-meta" class="text-muted">—</p>
+        </div>
+        <div class="actions">
+          <button id="favorite-btn" type="button" class="btn btn-secondary">Save to Favorites</button>
+          <button id="checkin-btn" type="button" class="btn btn-secondary">Check In (8h)</button>
+          <a id="plan-trip-link" href="trip-planner.html" class="btn btn-primary">Plan Trip</a>
+          <a id="community-link" href="community.html" class="btn btn-secondary">Community Reports</a>
+          <a id="create-report-link" href="create-report.html" class="btn btn-secondary">Report Conditions</a>
+        </div>
+      </section>
+
+      <section class="card section">
+        <div class="section-header">
+          <h2>Hourly Forecast & Observations</h2>
+          <span class="text-muted">Missing values are shown as unavailable</span>
+        </div>
+        <div id="forecast-table-wrap">
+          <p class="text-muted">Loading forecast...</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../JS/uca-config.js"></script>
+  <script src="../JS/uca-api.js"></script>
+  <script src="../JS/layout.js"></script>
+  <script src="../JS/uca-session.js"></script>
+  <script src="../JS/resort-details.js"></script>
+</body>
+</html>
